@@ -173,78 +173,59 @@ html.js .slide.active .reveal{
 /* =====================================================================
    3. S1 封面
    ===================================================================== */
-#s1{ background:#fff; }
-.cover-sky{ position:absolute; left:0; right:0; bottom:0; height:calc(var(--u)*150); }
-.cover-sky svg{ width:100%; height:100%; }
+#s1{ background:#fff; position:relative; }
+#s1::before{
+  content:""; position:absolute; top:0; left:0; right:0;
+  height:calc(var(--u)*24); background:#074C91; z-index:3;
+}
+/* 封面：按 PPT 原稿 1:1 复刻（白底 + 纯色政务蓝条 + 宋体标题） */
+.cover-sky{ display:none; }
 .sky-back{ position:absolute; left:0; right:0; bottom:calc(var(--u)*8); height:calc(var(--u)*118); color:#bccbe2; opacity:.5; }
 .sky-front{ position:absolute; left:0; right:0; bottom:0; height:calc(var(--u)*150); color:#7d9bc4; opacity:.78; }
 .sky-lights{ position:absolute; left:0; right:0; bottom:0; height:100%; }
-.cover-glow{
-  position:absolute; left:0; right:0;
-  bottom:calc(var(--u)*110);
-  height:calc(var(--u)*230);
-  background:radial-gradient(ellipse 56% 62% at 50% 50%, rgba(64,138,212,.30), rgba(64,138,212,0) 72%);
-  pointer-events:none;
-}
+.cover-glow{ display:none; }
 .cover-block{
-  position:absolute; left:0; right:0;
-  top:15%; height:56%;
-  background:linear-gradient(180deg, #17458a 0%, #0f3168 28%, #0a244e 74%, #071b3a 100%);
-  box-shadow:
-    0 calc(var(--u)*36) calc(var(--u)*80) rgba(8,20,40,.42),
-    inset 0 calc(var(--u)*2) 0 rgba(96,156,224,.20),
-    inset 0 calc(var(--u)*-1) 0 rgba(0,0,0,.5);
+  position:absolute; left:calc(var(--u)*20); right:calc(var(--u)*18);
+  top:13.5%; height:43%;
+  background:#074C91;
+  box-sizing:border-box;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:0 calc(var(--u)*80);
+  padding:calc(var(--u)*18) calc(var(--u)*56) 0;
   transform-origin:center center;
 }
-.cover-block::before{
-  content:""; position:absolute; left:calc(var(--u)*48); right:calc(var(--u)*48); top:0; height:calc(var(--u)*2);
-  background:linear-gradient(90deg, transparent, rgba(55,182,200,.65), transparent);
-}
-.cover-block::after{
-  content:""; position:absolute; left:calc(var(--u)*48); right:calc(var(--u)*48); bottom:0; height:calc(var(--u)*2);
-  background:linear-gradient(90deg, transparent, rgba(55,182,200,.35), transparent);
-}
+.cover-block::before, .cover-block::after{ display:none; }
 html.js .cover-block{ transform:scaleX(0); }
 html.js #s1.active .cover-block{ transform:scaleX(1); transition:transform .6s var(--ease); }
 .cover-title{
-  font-family:var(--font-cover); font-weight:900;
-  font-size:calc(var(--u)*87); line-height:1.28; text-align:center;
-  letter-spacing:.02em;
-  background:linear-gradient(180deg, #ffffff 0%, #eef3fc 40%, #cadcee 100%);
-  -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent; color:transparent;
+  font-family:"方正小标宋_GBK","FZXiaoBiaoSong-B05","方正小标宋简体","Source Han Serif SC","Noto Serif SC","SimSun","宋体",serif;
+  font-weight:400;
+  font-size:calc(var(--u)*92); line-height:1.24; text-align:center;
+  letter-spacing:.01em;
+  color:#fff;
 }
-.cover-title .ai{
-  background:linear-gradient(180deg, #ffffff 0%, #eef3fc 40%, #cadcee 100%);
-  -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent;
-}
+.cover-title .ai{ color:#fff; }
 .cover-sub{
-  font-family:var(--font-cover); font-weight:700; color:var(--cyan);
-  font-size:calc(var(--u)*69); text-align:center; margin-top:0;
-  letter-spacing:.08em;
+  font-family:"方正小标宋_GBK","FZXiaoBiaoSong-B05","方正小标宋简体","Source Han Serif SC","Noto Serif SC","SimSun","宋体",serif;
+  font-weight:400; color:#fff;
+  font-size:calc(var(--u)*92); line-height:1.24; text-align:center; margin-top:0;
+  letter-spacing:.01em;
 }
-.cover-sub::before{
-  content:""; display:block; width:calc(var(--u)*560); height:calc(var(--u)*2);
-  margin:calc(var(--u)*24) auto calc(var(--u)*18);
-  border-radius:calc(var(--u)*1);
-  background-image:
-    linear-gradient(90deg, transparent 0%, #f0c66a 25%, #fff8d8 50%, #f0c66a 75%, transparent 100%),
-    linear-gradient(90deg, transparent, #d9a441 18%, #f0c66a 50%, #d9a441 82%, transparent);
-  background-size: calc(var(--u)*560) 100%, 100% 100%;
-  background-repeat: repeat-x, no-repeat;
-  background-position: 0 0, 0 0;
-  animation: lineFlow 3s linear infinite;
-}
+.cover-sub::before{ display:none; }
 @keyframes lineFlow{
   to{ background-position: calc(var(--u)*-560) 0, 0 0; }
 }
 .cover-sign{
-  position:absolute; left:0; right:0;   bottom:12%;
-  text-align:center; font-family:var(--font-cover); font-weight:700;
-  color:var(--navy); font-size:calc(var(--u)*39); line-height:1.6; letter-spacing:.04em;
+  position:absolute; left:0; right:0; top:69.6%;
+  text-align:center;
+  color:#074C91; font-size:calc(var(--u)*56); line-height:1.7; letter-spacing:.12em;
+}
+.sign-org{
+  font-family:"方正楷体_GBK","FZKai-Z03","KaiTi","楷体","STKaiti",serif;
+  font-weight:700;
+}
+.sign-date{
+  font-family:"Times New Roman","方正楷体_GBK","FZKai-Z03","KaiTi","楷体",serif;
+  font-weight:700;
 }
 /* 封面保持极简，去除冗余装饰横线，对齐权威模板 */
 
@@ -301,18 +282,21 @@ html.js #s1.active .cover-block{ transform:scaleX(1); transition:transform .6s v
 
 /* 右栏 管网示意图 + 两组数据 */
 .net-map{
-  flex:none; height:calc(var(--u)*230); background:#eef2f8; border:1px solid var(--line);
-  border-radius:calc(var(--u)*10); overflow:hidden; margin-bottom:calc(var(--u)*16);
+  flex:none; height:calc(var(--u)*336); box-sizing:border-box; padding:0;
+  background:#eef2f8; border:1px solid var(--line);
+  border-radius:calc(var(--u)*10); overflow:hidden; margin-bottom:calc(var(--u)*14);
   box-shadow:0 calc(var(--u)*8) calc(var(--u)*20) rgba(11,42,91,.08), 0 calc(var(--u)*24) calc(var(--u)*48) calc(var(--u)*-8) rgba(11,42,91,.12), inset 0 0 0 calc(var(--u)*1) rgba(11,42,91,.06);
 }
-.net-map img{ width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
-.group{ flex:1; min-height:0; background:#fff; border:1px solid var(--line); border-radius:calc(var(--u)*10); padding:calc(var(--u)*26) calc(var(--u)*28); display:flex; flex-direction:column; justify-content:center; box-shadow:0 calc(var(--u)*10) calc(var(--u)*24) rgba(11,42,91,.09), inset 0 calc(var(--u)*1) 0 rgba(255,255,255,.85); }
-.group + .group{ margin-top:calc(var(--u)*16); }
-.group .g-title{ align-self:flex-start; position:relative; z-index:0; font-family:var(--font-sans); font-weight:900; font-size:calc(var(--u)*38); line-height:1.15; padding:calc(var(--u)*8) calc(var(--u)*18); border-radius:50%; display:flex; align-items:center; margin-bottom:calc(var(--u)*16); background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }
+.net-map img{ width:100%; height:100%; object-fit:cover; object-position:center; display:block; border-radius:0; transform:scale(1.15); transform-origin:38% 50%; }
+.group{ flex:1; min-height:0; background:#fff; border:1px solid var(--line); border-radius:calc(var(--u)*10); padding:calc(var(--u)*14) calc(var(--u)*28); display:flex; flex-direction:column; justify-content:center; box-shadow:0 calc(var(--u)*10) calc(var(--u)*24) rgba(11,42,91,.09), inset 0 calc(var(--u)*1) 0 rgba(255,255,255,.85); }
+.group + .group{ margin-top:calc(var(--u)*14); }
+.group .g-title{ align-self:flex-start; position:relative; z-index:0; font-family:var(--font-sans); font-weight:900; font-size:calc(var(--u)*38); line-height:1.15; padding:calc(var(--u)*8) calc(var(--u)*18); border-radius:50%; display:flex; align-items:center; margin-bottom:calc(var(--u)*10); background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }
 .group .g-title::before{ content:""; position:absolute; inset:0; z-index:-1; border-radius:50%; background:radial-gradient(ellipse at center, rgba(240,198,106,.22) 0%, rgba(217,164,65,.09) 50%, rgba(217,164,65,0) 74%); }
 .group .row{ display:flex; align-items:baseline; gap:calc(var(--u)*12); }
-.group .row .num{ font-size:calc(var(--u)*58); }
-.group .row + .row{ margin-top:calc(var(--u)*16); }
+.group .row .num{ font-size:calc(var(--u)*46); }
+.group .row + .row{ margin-top:calc(var(--u)*10); }
+#s3 .group .row .unit{ font-size:calc(var(--u)*30); }
+#s3 .group .desc{ font-size:calc(var(--u)*22); }
 #s3 .unit{ font-size:calc(var(--u)*36); }
 
 /* 底部结论横幅 */
@@ -557,7 +541,7 @@ html.js #s4.active .hub{ transform:scale(1); opacity:1; transition:transform .3s
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   box-shadow:inset 0 calc(var(--u)*-1) 0 rgba(0,0,0,.32);
 }
-.photo .ph-cap .y{ color:var(--cyan); font-weight:600; font-size:calc(var(--u)*27); }
+.photo .ph-cap .y{ color:var(--cyan); font-weight:600; font-size:calc(var(--u)*24); white-space:nowrap; }
 .s6-text{
   margin-top:calc(var(--u)*34);
   background:linear-gradient(180deg,#1e5a9e 0%, #0B2A5B 50%, #051830 100%); color:#fff;
@@ -778,7 +762,7 @@ body.is-fullscreen .debug-bar{ display:none !important; }
           <div class="cover-sub reveal" style="--d:.45s">综合场景演示汇报</div>
         </div>
         <div class="cover-glow"></div>
-        <div class="cover-sign reveal" style="--d:.7s">渝中区大数据发展局<br/>2026年11月</div>
+        <div class="cover-sign reveal" style="--d:.7s"><div class="sign-org">区大数据发展局</div><div class="sign-date">2026年12月</div></div>
       </div>
     </section>
 
@@ -952,19 +936,19 @@ body.is-fullscreen .debug-bar{ display:none !important; }
         <div class="s6-photos">
           <div class="photo reveal" style="--d:.15s">
             <div class="ph-img"><img src="protected/photo1.jpg" alt="国家消防救援局调研"></div>
-            <div class="ph-cap">国家消防救援局调研<span class="y"> · 2025</span></div>
+            <div class="ph-cap">国家消防救援局调研<span class="y">2026年3月25日、10月15日</span></div>
           </div>
           <div class="photo reveal" style="--d:.35s">
             <div class="ph-img"><img src="protected/photo2.jpg" alt="市委主要领导调研"></div>
-            <div class="ph-cap">市委主要领导调研<span class="y"> · 2025</span></div>
+            <div class="ph-cap">市委主要领导调研<span class="y">2025年4月14日</span></div>
           </div>
           <div class="photo reveal" style="--d:.55s">
             <div class="ph-img"><img src="protected/photo3.jpg" alt="中国澳门保安部队调研"></div>
-            <div class="ph-cap">中国澳门保安部队调研<span class="y"> · 2026</span></div>
+            <div class="ph-cap">中国澳门保安部队调研<span class="y">2026年2月5日</span></div>
           </div>
           <div class="photo reveal" style="--d:.75s">
             <div class="ph-img"><img src="protected/photo4.jpg" alt="联合国训练研究所调研"></div>
-            <div class="ph-cap">联合国训练研究所调研<span class="y"> · 2026</span></div>
+            <div class="ph-cap">联合国训练研究所调研<span class="y">2026年3月23日</span></div>
           </div>
         </div>
         <p class="s6-text reveal" style="--d:.95s">
