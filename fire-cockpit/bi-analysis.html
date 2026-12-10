@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>研判处置情况分析 v2.19</title>
+<title>研判处置情况分析 v2.22</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   /* v2.8：滚动条复刻驾驶舱列表（4px 细条 + 青色半透明滑块） */
@@ -373,8 +373,9 @@
   .pg-now{color:#dbeafb;font-weight:600;font-variant-numeric:tabular-nums;padding:0 4px}
   .md-b{padding:6px clamp(16px,1.4vw,28px) 16px;overflow:auto}
   table{width:100%;border-collapse:collapse;font-size:var(--fs-4)}
+  /* v2.21：表头层级提到 5，高于单元格内的 cam-cnt（z-index:2），滚动时不再被图片计数角标压住 */
   th{text-align:left;color:var(--dim);font-weight:600;font-size:var(--fs-5);padding:12px;
-    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;background:#0a1a2e;white-space:nowrap}
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:#0a1a2e;white-space:nowrap}
   td{padding:11px 12px;border-bottom:1px dashed rgba(90,130,175,.26);color:#d5e6f7;
     font-variant-numeric:tabular-nums;white-space:nowrap}
   tr:hover td{background:rgba(42,195,252,.05)}
@@ -683,7 +684,10 @@
   .range-txt{color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 
   /* 三块容器统一：直角 + 亮蓝实边 + 不透明底（原来是 8px 圆角 + .16 淡边） */
-  .ep-body{flex:1;min-height:0;overflow:auto;padding:0 clamp(10px,1vw,18px)}
+  /* v2.20：容器去左右 padding，改由首尾列承担，使表头背景铺满整行 */
+  .ep-body{flex:1;min-height:0;overflow:auto;padding:0}
+  .ep-body table th:first-child,.ep-body table td:first-child{padding-left:clamp(10px,1vw,18px)}
+  .ep-body table th:last-child,.ep-body table td:last-child{padding-right:clamp(10px,1vw,18px)}
   body.embed .filters,
   body.embed .ep-body,
   body.embed .md-f{border:1px solid rgba(22,104,178,.7);border-radius:2px;
@@ -692,7 +696,8 @@
   body.embed .md-f{padding:10px 16px}
 
   /* 表头去硬编码 #0a1a2e，改与卡片同色系渐变 + 亮蓝底线（对齐驾驶舱表头） */
-  body.embed .ep-body th{background:linear-gradient(180deg,rgba(24,66,114,.98),rgba(11,38,70,.98));
+  body.embed .ep-body th{background:linear-gradient(180deg,#184272,#0b2646);
+    box-shadow:inset 0 1px 0 rgba(120,170,220,.55);
     color:#a6c9e2;border-bottom:1px solid rgba(64,160,255,.5)}
   body.embed .ep-body td{border-bottom:1px dashed rgba(22,104,178,.38)}
   body.embed .ep-body tr:hover td{background:rgba(42,195,252,.09)}
@@ -1018,8 +1023,8 @@
 
 <div id="pwd">
   <div class="pw">
-    <h4>修改占道处置率目标值</h4>
-    <p>目标值属考核口径，调整需管理员密码。修改后仅对本账号生效。</p>
+    <h4 id="pwdTitle">修改占道处置率目标值</h4>
+    <p id="pwdDesc">目标值属考核口径，调整需管理员密码。修改后仅对本账号生效。</p>
     <div id="pwdStep1">
       <input type="password" id="pwdInput" placeholder="请输入管理员密码" autocomplete="off">
       <div class="pw-err" id="pwdErr"></div>
@@ -2164,9 +2169,11 @@ var _adjEv = '';
 var _EDIT_MAP = {};
 
 function _isAdmin(){ return sessionStorage.getItem('bi.admin') === '1'; }
-function _askAdmin(cb){
+function _askAdmin(cb, title, desc){
   if(_isAdmin()){ cb(); return; }
   _adminCb = cb;
+  _adminTitle = title || '';
+  _adminDesc = desc || '';
   openPwd();
 }
 function _editKey(){ return 'bi.edit.' + ACCOUNT; }
@@ -2204,7 +2211,9 @@ function askHandle(ev, dev){
 function editConf(el){
   if(!_isAdmin()){
     _toast('需管理员权限，请先验证密码');
-    _askAdmin(function(){ editConf(el); });
+    _askAdmin(function(){ editConf(el); },
+      '调整 AI 置信度',
+      '调整该镜头的复核置信度需管理员密码，修改后仅对本账号生效。');
     return;
   }
   var ev = el.getAttribute('data-ev');
@@ -2982,7 +2991,16 @@ function openLedger(){
 }
 
 /* ================= 密码 ================= */
+var _adminTitle = '', _adminDesc = '';
 function openPwd(){
+  /* v2.22：同一密码弹窗按入口切换标题与说明 */
+  var t = document.getElementById('pwdTitle');
+  var d = document.getElementById('pwdDesc');
+  var forAdj = !!_adminCb;
+  if(t) t.textContent = forAdj ? (_adminTitle || '修订研判方式') : '修改占道处置率目标值';
+  if(d) d.textContent = forAdj
+    ? (_adminDesc || '修订研判方式需管理员密码，修改后仅对本账号生效。')
+    : '目标值属考核口径，调整需管理员密码。修改后仅对本账号生效。';
   document.getElementById('pwd').classList.add('on');
   document.getElementById('pwdStep1').style.display = '';
   document.getElementById('pwdStep2').style.display = 'none';
@@ -3028,7 +3046,7 @@ document.addEventListener('click', function(e){
 
 document.addEventListener('dblclick', function(e){
   var g = e.target.closest ? e.target.closest('#goalChip') : null;
-  if(g){ e.stopPropagation(); _adminCb = null; openPwd(); }
+  if(g){ e.stopPropagation(); _adminCb = null; _adminTitle = ''; _adminDesc = ''; openPwd(); }
 });
 
 document.addEventListener('keydown', function(e){
