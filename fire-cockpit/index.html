@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>高层建筑消防安全综合智管 v3.71</title>
+<title>高层建筑消防安全综合智管 v3.75</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
   /* 优设标题黑 — 自托管本地字体（永久免费可商用） */
@@ -262,7 +262,11 @@
   .pin.gray .pin-dot{background:var(--gray)}.pin.gray .pin-tri{border-top-color:var(--gray)}.pin.gray .pin-label{color:var(--gray)}
   @keyframes pinPulse{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.8);opacity:.02}}
   .map-legend{position:absolute;right:0.4rem;bottom:0.4rem;display:flex;flex-direction:column;gap:0.1rem;background:rgba(0,0,0,0.75);padding:0.3rem 0.4rem;border-radius:2px;border:1px solid var(--border);z-index:1000}
-  .map-legend .ml{display:flex;align-items:center;gap:0.25rem;font-size:0.7rem;color:var(--text-secondary)}
+  .map-legend .ml{display:flex;align-items:center;gap:0.25rem;font-size:0.7rem;color:var(--text-secondary);
+    cursor:pointer;padding:1px 3px;border-radius:2px;transition:background .15s,color .15s}
+  .map-legend .ml:hover{background:rgba(42,195,252,.16);color:#fff}
+  .map-legend .ml.active{background:rgba(42,195,252,.26);color:#fff;
+    box-shadow:inset 0 0 0 1px rgba(42,195,252,.6)}
   .map-legend .ml-dot{width:0.4rem;height:0.4rem;border-radius:50%}
   .ml-dot.red{background:var(--red)}.ml-dot.orange{background:var(--orange)}.ml-dot.yellow{background:var(--yellow)}.ml-dot.gray{background:var(--gray)}
   .map-stat{display:flex;gap:0.4rem;font-size:0.7rem;align-items:center;flex-wrap:wrap}
@@ -1039,7 +1043,8 @@
   .mc-x{margin-left:auto;cursor:pointer;color:var(--text-muted);font-size:18px;line-height:1;padding:0 6px}
   .mc-x:hover{color:var(--red)}
   .mc-b{padding:14px 16px 6px}
-  .mc-row{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.95;min-height:28px}
+  .mc-row{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.95;min-height:28px;
+    color:#cfe4f8}   /* v3.74：body 默认黑字，此处必须显式指定，否则点位/设备/通知不可见 */
   .mc-k{color:var(--text-muted);flex:0 0 4.2em;white-space:nowrap}
   .mc-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px}
   .mc-shot{position:relative;aspect-ratio:16/9;min-height:58px;border:1px solid rgba(22,104,178,.75);
@@ -1134,10 +1139,10 @@
       <div id="map-container">
         <div id="mapid"></div>
         <div class="map-legend">
-          <div class="ml"><span class="ml-dot red"></span>告警：≥60分钟</div>
-          <div class="ml"><span class="ml-dot orange"></span>预警：45-60分钟</div>
-          <div class="ml"><span class="ml-dot yellow"></span>智处：30-45分钟</div>
-          <div class="ml"><span class="ml-dot gray"></span>离线</div>
+          <div class="ml" data-type="alarm" onclick="setMapFilter('alarm')" title="只看告警点位"><span class="ml-dot red"></span>告警：≥60分钟</div>
+          <div class="ml" data-type="warning" onclick="setMapFilter('warning')" title="只看预警点位"><span class="ml-dot orange"></span>预警：45-60分钟</div>
+          <div class="ml" data-type="smart" onclick="setMapFilter('smart')" title="只看智处点位"><span class="ml-dot yellow"></span>智处：30-45分钟</div>
+          <div class="ml" data-type="offline" onclick="setMapFilter('offline')" title="只看离线点位"><span class="ml-dot gray"></span>离线</div>
         </div>
       </div>
     </div>
@@ -1180,7 +1185,7 @@
     </div>
     <!-- AI智能监测 · 三路合并宫格（全宽） -->
     <div class="grid-cell" data-push="b" style="grid-column:1/-1">
-      <div class="cell-header"><div class="cell-header-bg"></div><div class="cell-title"><img class="cell-title-icon" src="img/title_icon.png" alt="">AI智能监测</div><div style="display:flex;align-items:center;gap:0.3rem"><button class="btn-sync-monitor" onclick="openSyncMonitor()" title="同屏监测">▣ 同屏监测</button><button class="btn-ai-review" onclick="openReportModal()" title="AI复盘">⚡ AI复盘</button></div></div>
+      <div class="cell-header"><div class="cell-header-bg"></div><div class="cell-title cell-title-link" onclick="openBiAi()" title="查看 AI 处置的研判明细"><img class="cell-title-icon" src="img/title_icon.png" alt="">AI智能监测</div><div style="display:flex;align-items:center;gap:0.3rem"><button class="btn-sync-monitor" onclick="openSyncMonitor()" title="同屏监测">▣ 同屏监测</button><button class="btn-ai-review" onclick="openReportModal()" title="AI复盘">⚡ AI复盘</button></div></div>
       <div class="monitor-panels">
         <!-- 监控点1 -->
         <div class="monitor-panel" id="realtime-card-bl">
@@ -3084,24 +3089,24 @@
   /* ===== 告警列表弹窗 ===== */
   // 设备列表数据（12条，状态：在线/离线）
   var _alertDeviceData=[
-    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'XF-V-20261208-0001',evtCode:'XF-V-20261129-0002',devName:'大溪沟正街消防通道摄像头',devType:'视频监控',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'online',duration:'87min',video:'查看',handle:'待派单',judge:'2次',btype:'超高层住宅建筑',bname:'大溪沟正街12号高层住宅'},
-    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'XF-V-20261208-0002',evtCode:'XF-V-20261130-0001',devName:'学田湾正街消防通道摄像头',devType:'视频监控',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'offline',duration:'192min',video:'查看',handle:'待派单',judge:'5次',btype:'超高层住宅建筑',bname:'学田湾正街65号高层住宅'},
-    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'XF-V-20261208-0003',evtCode:'XF-V-20261130-0004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'offline',duration:'167min',video:'查看',handle:'已交办',judge:'3次',btype:'超高层公共建筑',bname:'民权路商圈综合体'},
-    {street:'菜园坝街道',devCode:'50010300700100004',evtCode:'XF-V-20261127-0001',devName:'火车站北广场消防通道摄像头',devType:'视频监控',addr:'菜园坝火车站北广场通道',belong:'交巡警菜园坝大队',time:'2026-07-27 09:12:08',status:'online',duration:'45min',video:'查看',handle:'待接单',judge:'1次',btype:'超高层公共建筑',bname:'菜园坝火车站北广场'},
-    {street:'两路口街道',devCode:'50010300400100005',evtCode:'XF-V-20261123-0002',devName:'急救中心通道摄像头',devType:'视频监控',addr:'两路口急救中心消防通道',belong:'交巡警两路口大队',time:'2026-07-27 10:25:40',status:'offline',duration:'52min',video:'查看',handle:'已交办',judge:'2次',btype:'超高层公共建筑',bname:'两路口急救中心'},
+    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'01202612080001',evtCode:'01202611290002',devName:'大溪沟正街消防通道摄像头',devType:'视频监控',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'online',duration:'87min',video:'查看',handle:'待派单',judge:'2次',btype:'超高层住宅建筑',bname:'大溪沟正街12号高层住宅'},
+    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'01202612080002',evtCode:'01202611300001',devName:'学田湾正街消防通道摄像头',devType:'视频监控',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'offline',duration:'192min',video:'查看',handle:'待派单',judge:'5次',btype:'超高层住宅建筑',bname:'学田湾正街65号高层住宅'},
+    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'01202612080003',evtCode:'01202611300004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'offline',duration:'167min',video:'查看',handle:'已交办',judge:'3次',btype:'超高层公共建筑',bname:'民权路商圈综合体'},
+    {street:'菜园坝街道',devCode:'50010300700100004',evtCode:'01202611270001',devName:'火车站北广场消防通道摄像头',devType:'视频监控',addr:'菜园坝火车站北广场通道',belong:'交巡警菜园坝大队',time:'2026-07-27 09:12:08',status:'online',duration:'45min',video:'查看',handle:'待接单',judge:'1次',btype:'超高层公共建筑',bname:'菜园坝火车站北广场'},
+    {street:'两路口街道',devCode:'50010300400100005',evtCode:'01202611230002',devName:'急救中心通道摄像头',devType:'视频监控',addr:'两路口急救中心消防通道',belong:'交巡警两路口大队',time:'2026-07-27 10:25:40',status:'offline',duration:'52min',video:'查看',handle:'已交办',judge:'2次',btype:'超高层公共建筑',bname:'两路口急救中心'},
     {street:'朝天门街道',devCode:'50010301000100006',devName:'批发市场消防通道摄像头',devType:'视频监控',addr:'朝天门批发市场消防通道',belong:'街道',time:'2026-07-27 11:03:22',status:'online',duration:'38min',video:'查看',handle:'待派单',judge:'1次',btype:'超高层公共建筑',bname:'朝天门批发市场'},
-    {street:'南纪门街道',devCode:'50010300800100007',evtCode:'XF-V-20261128-0002',devName:'十八梯消防通道摄像头',devType:'视频监控',addr:'南纪门十八梯消防通道',belong:'街道',time:'2026-07-27 12:18:55',status:'online',duration:'28min',video:'查看',handle:'已处置',judge:'0次',btype:'超高层住宅建筑',bname:'十八梯高层住宅'},
+    {street:'南纪门街道',devCode:'50010300800100007',evtCode:'01202611280002',devName:'十八梯消防通道摄像头',devType:'视频监控',addr:'南纪门十八梯消防通道',belong:'街道',time:'2026-07-27 12:18:55',status:'online',duration:'28min',video:'查看',handle:'已处置',judge:'0次',btype:'超高层住宅建筑',bname:'十八梯高层住宅'},
     {street:'大坪街道',devCode:'50010301200100008',devName:'大坪正街消防通道摄像头',devType:'视频监控',addr:'大坪正街消防通道高层住宅区',belong:'---',time:'2026-07-27 08:45:30',status:'offline',duration:'215min',video:'查看',handle:'已交办',judge:'8次',btype:'超高层住宅建筑',bname:'大坪正街高层住宅区'},
-    {street:'石油路街道',devCode:'50010301400100009',evtCode:'XF-V-20261128-0001',devName:'时代天街消防通道摄像头',devType:'视频监控',addr:'石油路龙湖时代天街通道',belong:'街道',time:'2026-07-27 09:33:10',status:'offline',duration:'58min',video:'查看',handle:'待接单',judge:'2次',btype:'超高层公共建筑',bname:'龙湖时代天街'},
+    {street:'石油路街道',devCode:'50010301400100009',evtCode:'01202611280001',devName:'时代天街消防通道摄像头',devType:'视频监控',addr:'石油路龙湖时代天街通道',belong:'街道',time:'2026-07-27 09:33:10',status:'offline',duration:'58min',video:'查看',handle:'待接单',judge:'2次',btype:'超高层公共建筑',bname:'龙湖时代天街'},
     {street:'化龙桥街道',devCode:'50010301300100010',devName:'嘉陵天地消防通道摄像头',devType:'视频监控',addr:'化龙桥嘉陵天地消防车道',belong:'---',time:'2026-07-27 10:55:00',status:'online',duration:'33min',video:'查看',handle:'待派单',judge:'1次',btype:'超高层公共建筑',bname:'嘉陵天地综合体'},
     {street:'七星岗街道',devCode:'50010300100100011',devName:'通远门消防通道摄像头',devType:'视频监控',addr:'七星岗通远门消防车道',belong:'街道',time:'2026-07-27 14:22:18',status:'online',duration:'22min',video:'查看',handle:'已处置',judge:'0次',btype:'超高层住宅建筑',bname:'通远门高层住宅'},
     {street:'大溪沟街道',devCode:'50010301100100012',devName:'人民路消防通道摄像头',devType:'视频监控',addr:'大溪沟人民路消防通道',belong:'街道',time:'2026-07-27 15:08:45',status:'offline',duration:'61min',video:'查看',handle:'待派单',judge:'3次',btype:'超高层住宅建筑',bname:'人民路高层住宅'}
   ];
   // 预警列表数据（3条，与页面整体数据一致）
   var _alertWarnData=[
-    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'XF-V-20261208-0001',evtCode:'XF-V-20261129-0002',devName:'大溪沟正街消防通道摄像头',devType:'视频监控',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'alarm',duration:'192min',video:'查看',handle:'已通知挪车',judge:'2次'},
-    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'XF-V-20261208-0002',evtCode:'XF-V-20261130-0001',devName:'学田湾正街消防通道摄像头',devType:'视频监控',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'warning',duration:'87min',video:'查看',handle:'已交办',judge:'5次'},
-    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'XF-V-20261208-0003',evtCode:'XF-V-20261130-0004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'alarm',duration:'167min',video:'查看',handle:'待派单',judge:'3次'}
+    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'01202612080001',evtCode:'01202611290002',devName:'大溪沟正街消防通道摄像头',devType:'视频监控',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'alarm',duration:'192min',video:'查看',handle:'已通知挪车',judge:'2次'},
+    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'01202612080002',evtCode:'01202611300001',devName:'学田湾正街消防通道摄像头',devType:'视频监控',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'warning',duration:'87min',video:'查看',handle:'已交办',judge:'5次'},
+    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'01202612080003',evtCode:'01202611300004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'alarm',duration:'167min',video:'查看',handle:'待派单',judge:'3次'}
   ];
   // 获取当前标签页对应的原始数据源
   function _getAlertSource(){return _alertActiveTab==='device'?_alertDeviceData:_alertWarnData;}
@@ -3607,6 +3612,7 @@
   }
   function _biUrl(){
     if(_biMode === 'dash') return 'bi-analysis.html';   /* 报表统计首页 */
+    if(_biMode === 'ai') return 'bi-analysis.html?view=list&embed=1&kind=judge&staff=ai';  /* v3.73：AI 处置事件 */
     var u = 'bi-analysis.html?view=list&embed=1&kind=judge';
     if(_biDevCode) u += '&dev=' + encodeURIComponent(_biDevCode);
     if(_biEvtCode) u += '&ev='  + encodeURIComponent(_biEvtCode);
@@ -3637,6 +3643,17 @@
     var ov=document.getElementById('bi-overlay'),fr=document.getElementById('bi-frame');
     if(!ov||!fr)return;
     _biDevCode=''; _biEvtCode=''; _biMode='dash';
+    _biReady=false;
+    _biShowFail(false);
+    clearTimeout(_biTimer);
+    _biTimer=setTimeout(function(){ if(!_biReady)_biShowFail(true); },5000);
+    fr.src=_biUrl();
+    ov.classList.add('show');
+  }
+  function openBiAi(){
+    var ov=document.getElementById('bi-overlay'),fr=document.getElementById('bi-frame');
+    if(!ov||!fr)return;
+    _biDevCode=''; _biEvtCode=''; _biMode='ai';
     _biReady=false;
     _biShowFail(false);
     clearTimeout(_biTimer);
@@ -3692,6 +3709,7 @@
   window.closeAlertList=closeAlertList;
   window.openBiPanel=openBiPanel;
   window.openBiDash=openBiDash;
+  window.openBiAi=openBiAi;
   window.reloadBiPanel=reloadBiPanel;
   window.markDispatchContentDirty=markDispatchContentDirty;
   window.selectDispatchUnit=selectDispatchUnit;
@@ -3781,6 +3799,22 @@
     svg.style.animation='bot-float 3.6s ease-in-out infinite';
   }
 
+  /* v3.72：图例筛选（单选互斥） */
+  var _mapMarkers=[], _mapFilter='';
+  function setMapFilter(type){
+    _mapFilter=(_mapFilter===type)?'':type;
+    var items=document.querySelectorAll('.map-legend .ml');
+    for(var i=0;i<items.length;i++){
+      items[i].classList.toggle('active',items[i].getAttribute('data-type')===_mapFilter);
+    }
+    for(var j=0;j<_mapMarkers.length;j++){
+      var o=_mapMarkers[j];
+      if(!o||!o.marker)continue;
+      if(!_mapFilter||o.type===_mapFilter){o.marker.show();}else{o.marker.hide();}
+    }
+  }
+  window.setMapFilter=setMapFilter;
+
   function initMap(){
     if(typeof AMap==='undefined'){setTimeout(initMap,300);return;}
     _mapInstance=new AMap.Map('mapid',{center:[106.55,29.56],zoom:_origZoom,mapStyle:'amap://styles/dark',viewMode:'3D',pitch:45,rotation:-12,showBuildingBlock:true,features:['bg','road','building','point']});
@@ -3852,17 +3886,32 @@
       var d=document.createElement('div');d.className='pin-inner pin '+color;
       d.innerHTML='<div class="pin-dot"></div><div class="pin-tri"></div><div class="pin-label">'+label+'</div>';return d;
     }
-    function addM(lng,lat,color,label){
+    function addM(lng,lat,color,label,type){
       var m=new AMap.Marker({position:[lng,lat],content:mkPin(color,label),offset:new AMap.Pixel(0,-18)});
       _mapInstance.add(m);
       m.on('click',function(){showCam(m,label);});
+      _mapMarkers.push({marker:m,type:type||''});
       return m;
     }
-    addM(106.550,29.559,'red','学田湾 87min');
-    addM(106.558,29.565,'red','大溪沟 192min');
-    addM(106.535,29.547,'orange','菜园坝 48min');
-    addM(106.542,29.555,'yellow','两路口 35min');
-    addM(106.525,29.540,'gray','离线');
+
+    /* v3.72：渝中区行政边界（内置坐标，源自国标行政区划 500103，GCJ-02）
+       不依赖 DistrictSearch 接口，本地 file:// 与离线环境同样可用 */
+    var YZ_BOUNDARY = [[106.588191,29.571262],[106.587288,29.569741],[106.586792,29.569065],[106.585804,29.568226],[106.584919,29.567469],[106.584129,29.566884],[106.58294,29.565962],[106.581666,29.56521],[106.580094,29.564294],[106.578428,29.56372],[106.577057,29.563139],[106.574619,29.562831],[106.572477,29.562604],[106.570336,29.562971],[106.568203,29.563425],[106.566946,29.563868],[106.565784,29.564311],[106.564535,29.565179],[106.56367,29.565873],[106.562222,29.566659],[106.560869,29.567189],[106.5599,29.567286],[106.557862,29.567655],[106.556502,29.567759],[106.555236,29.567862],[106.553582,29.567544],[106.551823,29.567397],[106.549881,29.567339],[106.548123,29.567022],[106.547049,29.566781],[106.545395,29.566463],[106.544606,29.565879],[106.543039,29.564878],[106.541956,29.563956],[106.541064,29.563201],[106.540666,29.562268],[106.540257,29.560998],[106.539851,29.559894],[106.539255,29.559051],[106.538951,29.55829],[106.538456,29.557614],[106.53766,29.556602],[106.53668,29.555765],[106.535789,29.554756],[106.53392,29.553503],[106.532067,29.552934],[106.530405,29.552359],[106.528949,29.552213],[106.527296,29.552233],[106.525547,29.552174],[106.523512,29.552375],[106.521669,29.552487],[106.519142,29.552778],[106.514606,29.55473],[106.512131,29.555588],[106.506765,29.556705],[106.505605,29.556976],[106.504203,29.557372],[106.503996,29.557489],[106.502342,29.557512],[106.500334,29.556854],[106.498586,29.55627],[106.495523,29.555092],[106.494042,29.554807],[106.494215,29.553806],[106.494484,29.553034],[106.494415,29.552627],[106.494103,29.552331],[106.493185,29.552022],[106.489343,29.550968],[106.483612,29.550218],[106.482191,29.549961],[106.482001,29.549756],[106.482097,29.549168],[106.482789,29.548083],[106.48472,29.547957],[106.492842,29.547215],[106.492868,29.547211],[106.4956,29.546961],[106.49663,29.546439],[106.497313,29.545903],[106.498265,29.54445],[106.498689,29.543596],[106.499164,29.541864],[106.499054,29.540703],[106.498689,29.539134],[106.498879,29.538367],[106.499338,29.53783],[106.500619,29.537107],[106.50319,29.536555],[106.503362,29.536155],[106.502929,29.535798],[106.501857,29.535588],[106.501527,29.535344],[106.500714,29.532958],[106.500601,29.53165],[106.500982,29.52979],[106.50202,29.528541],[106.504211,29.527931],[106.506253,29.528566],[106.506599,29.529169],[106.506789,29.530236],[106.507109,29.530612],[106.508702,29.531069],[106.509456,29.530991],[106.510736,29.530045],[106.515307,29.529567],[106.517331,29.529433],[106.518353,29.529732],[106.518672,29.529992],[106.51895,29.53065],[106.518387,29.532201],[106.518613,29.532943],[106.519599,29.534348],[106.51997,29.53453],[106.520768,29.534329],[106.521166,29.533704],[106.521236,29.533263],[106.521504,29.53162],[106.521893,29.530918],[106.522662,29.530119],[106.523166,29.529868],[106.524914,29.529488],[106.528428,29.529073],[106.532281,29.528704],[106.532611,29.530858],[106.532921,29.532132],[106.533433,29.533742],[106.534525,29.535346],[106.535226,29.536615],[106.536204,29.537454],[106.536897,29.538124],[106.537788,29.539135],[106.538473,29.539806],[106.53946,29.540474],[106.54024,29.540721],[106.542778,29.541197],[106.544232,29.541259],[106.547826,29.54121],[106.551034,29.541079],[106.552783,29.541057],[106.554439,29.541033],[106.556188,29.541095],[106.558918,29.541483],[106.561163,29.54188],[106.563113,29.542278],[106.564865,29.542681],[106.567214,29.543247],[106.569745,29.543725],[106.570822,29.544051],[106.573266,29.544361],[106.574722,29.544595],[106.577074,29.545162],[106.579121,29.545731],[106.580301,29.546228],[106.581968,29.546801],[106.58373,29.547804],[106.585013,29.54898],[106.58621,29.550414],[106.587009,29.551852],[106.588103,29.553202],[106.5891,29.555062],[106.589613,29.556504],[106.589927,29.557865],[106.590447,29.559903],[106.590482,29.561948],[106.590499,29.56314],[106.590613,29.564332],[106.590544,29.565951],[106.590275,29.567232],[106.590187,29.568341],[106.589718,29.569456],[106.589345,29.570396]];
+    function drawDistrictBoundary(map){
+      try{
+        map.add(new AMap.Polyline({
+          path:YZ_BOUNDARY, strokeColor:'#2ac3fc', strokeOpacity:0.9, strokeWeight:3,
+          zIndex:50, bubble:true, lineJoin:'round', lineCap:'round'
+        }));
+      }catch(e){ console.warn('[YuzhongDistrict] 绘制边界异常', e); }
+    }
+    drawDistrictBoundary(_mapInstance);
+
+    addM(106.550,29.559,'red','学田湾 87min','alarm');
+    addM(106.558,29.565,'red','大溪沟 192min','alarm');
+    addM(106.535,29.547,'orange','菜园坝 48min','warning');
+    addM(106.542,29.555,'yellow','两路口 35min','smart');
+    addM(106.533,29.552,'gray','离线','offline');
   }
   setTimeout(initMap,200);
   initTrendChart();
