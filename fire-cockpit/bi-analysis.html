@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>研判处置情况分析 v2.34</title>
+<title>研判处置情况分析 v2.36（研判处置 r2 切片）</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   /* v2.8：滚动条复刻驾驶舱列表（4px 细条 + 青色半透明滑块） */
@@ -410,6 +410,9 @@
   .cam-mini img{display:block;width:100%;height:100%;object-fit:cover}
   .pill.ai{color:var(--green);border-color:rgba(46,204,113,.55);background:rgba(46,204,113,.14);
     border-style:dashed}
+  /* v2.36 r2：仅两状态展示（待回执 / 待IRS核销），不改旧结构 */
+  .pill.w{color:#9fe6ff;border:1px dashed rgba(42,195,252,.65);background:rgba(42,195,252,.08)}
+  .pill.rc{color:#8fd8ff;border:1px solid rgba(42,195,252,.45);background:rgba(42,195,252,.08)}
 
   /* ---------- 处置详情弹窗（四栏 16:9） v2.5 ---------- */
   #camCompare{position:fixed;inset:0;background:rgba(3,8,16,.88);backdrop-filter:blur(5px);
@@ -1802,6 +1805,16 @@ document.addEventListener('mouseout', function(e){
 });
 
 /* ================= 下钻 ================= */
+/* ===== v2.36 r2 最小切片：仅覆盖研判情况明细结果列 + 旧处置详情「结果」字段 =====
+   事件 01202611290002：待回执（与驾驶舱 AI 区种子对应）
+   事件 01202611300005：待IRS核销（业务已办结、后端继续向 IRS 取回执；统计按已办结）
+   其它事件保持 DETAIL 原结果；不改结构/三图/趋势/链接，不新建详情页。 */
+var DEMO_RESULT = {
+  '01202611290002': '待回执',
+  '01202611300005': '待IRS核销'
+};
+function _flowResult(r){ return DEMO_RESULT[r[0]] || r[7]; }
+
 var _drill = {kind:'judge', street:'', conc:'', meth:'', staff:'', kw:'', point:'', dev:'', ev:'', result:'', range:'all', page:1, size:20};
 /* v2.9：表单态与生效态分离——改条件不立即生效，点「查询」才写回 _drill */
 var _form = {street:'', conc:'', meth:'', staff:'', kw:'', result:''};
@@ -1865,7 +1878,7 @@ function drillRows(){
     if(_drill.ev && r[0] !== _drill.ev) return false;          /* v2.11 事件编号精确命中 */
     if(_drill.dev && !_drill.ev && r[8] !== _drill.dev) return false;  /* 有 ev 时 dev 不再二次过滤 */
     if(_drill.staff && _staffOf(r).indexOf(_drill.staff) < 0) return false;
-    if(_drill.result && r[7] !== _drill.result) return false;
+    if(_drill.result && _flowResult(r) !== _drill.result) return false;
     if(_drill.kw){
       var k = String(_drill.kw).trim().toLowerCase();
       if(!k) return true;
@@ -1994,7 +2007,7 @@ function drillExport(){
   var out = [head.join(',')];
   rows.forEach(function(r){
     out.push([r[0], r[8], r[1], r[2], r[6], r[3], r[4], r[5],
-              _staffOf(r), r[7], (r[9] === 'ai' ? 'AI 自动' : '人工')].map(_csv).join(','));
+              _staffOf(r), _flowResult(r), (r[9] === 'ai' ? 'AI 自动' : '人工')].map(_csv).join(','));
   });
   var csv = '\ufeff' + out.join('\r\n');
   var blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
@@ -2833,7 +2846,7 @@ function _ccInfoHtml(r){
           + '<a class="ci-link" onclick="openEvtDetail(\'' + esc(r[0]) + '\',\'' + esc(r[1]) + '\')"'
           + ' title="查看该事件的处置详情">' + esc(r[0]) + '</a></span></div>';
   }
-  right += _ciRow('结果', r[7]);
+  right += _ciRow('结果', _flowResult(r));
   if(d){
     if(d.type === 'dispatch'){
       right += _ciRow('转派至', d.unit)
@@ -3525,7 +3538,7 @@ function renderDrill(){
   fh += '<select onchange="formSet(\'meth\', this.value)"><option value="">全部处置方式</option>' +
     methOpts.map(function(x){ return '<option value="' + x[0] + '"' + (_form.meth === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') +
     '</select>';
-  var resultOpts = uniq(base.map(function(r){ return r[7]; }).filter(function(x){ return !!x; }));
+  var resultOpts = uniq(base.map(function(r){ return _flowResult(r); }).filter(function(x){ return !!x; }));
   fh += '<select onchange="formSet(\'result\', this.value)"><option value="">全部结果</option>' +
     resultOpts.map(function(x){ return '<option value="' + esc(x) + '"' + (_form.result === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
     '</select>';
@@ -3574,11 +3587,14 @@ function renderDrill(){
     var conc = !r[4] ? 'pill n' : (r[4] === '正报' ? 'pill g' : (r[4] === '误报' ? 'pill r' : 'pill y'));
     var meth = !r[5] ? 'pill n'
       : (r[5] === '一键转派' ? 'pill b' : (r[5] === '一键研判' ? 'pill g' : (r[5] === '一键挪车' ? 'pill c' : 'pill n')));
-    var res = !r[7] ? 'pill n'
-      : (r[7] === '已办结' ? 'pill g'
-      : (r[7] === '研判关闭' ? 'pill b'
-      : (r[7] === '待驶离' ? 'pill c'
-      : (r[7] === '待确认' ? 'pill y' : 'pill r'))));
+    var resVal = _flowResult(r);
+    var res = !resVal ? 'pill n'
+      : (resVal === '已办结' ? 'pill g'
+      : (resVal === '研判关闭' ? 'pill b'
+      : (resVal === '待回执' ? 'pill rc'
+      : (resVal === '待IRS核销' ? 'pill w'
+      : (resVal === '待驶离' ? 'pill c'
+      : (resVal === '待确认' ? 'pill y' : 'pill r'))))));
     h += '<tr>' +
       '<td style="color:#9fc0dc">' + esc(r[0]) + '</td>' +
       '<td class="pt dev" data-d="' + esc(r[8]) + '" onclick="drillSetDev(this.getAttribute(\'data-d\'))" title="点击按该设备筛选">' + esc(r[8] || '—') + '</td>' +
@@ -3592,11 +3608,11 @@ function renderDrill(){
       '<td><span class="' + meth + '">' + esc(r[5] || '—') + '</span></td>' +
       '<td>' + (function(){
         var ed = (r[5] === '一键研判');
-        if(!ed) return '<span class="' + res + '">' + esc(r[7] || '—') + '</span>';
+        if(!ed) return '<span class="' + res + '">' + esc(resVal || '—') + '</span>';
         var e = _lastEdit(r[0]);
         var tip = e ? ('已修订研判：' + e.to + '（' + e.by + ' ' + e.at + '）') : '点击修订研判方式（需管理员）';
         return '<span class="' + res + ' adj-target" onclick="openAdj(\'' + esc(r[0]) + '\')" title="' + tip + '">'
-             + esc(r[7] || '—') + '<i class="adj-pen">✎</i></span>';
+             + esc(resVal || '—') + '<i class="adj-pen">✎</i></span>';
       })() + '</td>' +
       '</tr>';
   });
