@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>高层建筑消防安全综合智管 v3.75</title>
+<title>高层建筑消防安全综合智管 v3.81（研判处置 r2）</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
   /* 优设标题黑 — 自托管本地字体（永久免费可商用） */
@@ -1070,6 +1070,76 @@
   .mc-btn.pri{background:rgba(42,195,252,.16);border-color:rgba(42,195,252,.55);color:var(--accent-blue);font-weight:600}
   .mc-btn.pri:hover{background:rgba(42,195,252,.32);color:#fff}
 
+  /* ===== v3.81 研判处置 r2：待回执反馈（复用 mc-box）/ cz 补录 / 成功提示 / 终态驻留 ===== */
+  .alert-result-chip.done{background:rgba(46,230,166,.12);color:#7df0cd;border:1px solid rgba(46,230,166,.4)}
+  .flow-toast{position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:4300;max-width:min(860px,92vw);
+    background:rgba(7,30,38,.96);border:1px solid rgba(46,230,166,.55);color:#bff8e6;font-size:14px;font-weight:600;line-height:1.6;
+    padding:9px 16px;border-radius:4px;box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 24px rgba(46,230,166,.18);
+    opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;text-align:center}
+  .flow-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .fb-overlay{position:fixed;inset:0;z-index:3300;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:16px}
+  .fb-overlay.on{display:flex}
+  .mc-box.fb-box{width:min(880px,95vw);max-height:90vh;display:flex;flex-direction:column}
+  .mc-h.fb-h span.tt{font-size:17px;font-weight:700;color:#ffd26c;letter-spacing:.03em}
+  .fb-b{padding:14px 16px 4px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+  .fb-sec-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#cfeaff;margin-bottom:7px;letter-spacing:.02em}
+  .fb-sec-title::before{content:"";width:3px;height:14px;background:var(--cyan);border-radius:1px;display:inline-block}
+  .fb-sec-title small{font-size:12px;color:var(--text-muted);font-weight:400}
+  .fb-card{border:1px solid rgba(64,160,255,.18);border-radius:5px;background:rgba(6,18,34,.55);padding:10px 12px}
+  .fb-info{display:grid;grid-template-columns:1fr 1.25fr;gap:6px 22px}
+  .fb-kv{display:flex;gap:8px;min-width:0;line-height:1.75;font-size:13.5px;color:#cfe4f8}
+  .fb-kv .k{flex:0 0 5.8em;color:var(--text-muted);white-space:nowrap}
+  .fb-kv .v{color:#eaf6ff;word-break:break-word;min-width:0}
+  .mc-chip{display:inline-block;font-size:12px;font-weight:700;padding:0 8px;border-radius:2px;line-height:1.7;white-space:nowrap}
+  .mc-chip.dispatch{color:#8fd8ff;border:1px solid rgba(42,195,252,.45);background:rgba(42,195,252,.08)}
+  .fb-shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fb-shot{border:1px solid rgba(64,160,255,.22);border-radius:4px;overflow:hidden;background:#071528}
+  .fb-shot-frame{height:140px;position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,#12314d 0%,#0a1a2e 55%,#07111f 100%)}
+  .fb-shot-frame svg{width:100%;height:100%;display:block}
+  .fb-shot-frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .fb-shot-frame:hover{outline:1px solid rgba(42,195,252,.55);outline-offset:-1px}
+  .fb-shot-cap{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;font-size:13px;color:#b9d6ee;border-top:1px solid rgba(64,160,255,.14)}
+  .fb-shot-cap b{color:#e8f4ff;font-weight:600}
+  .fb-shot-cap span{color:var(--text-muted);font-size:12px}
+  .fb-form{display:grid;grid-template-columns:1fr 1.15fr;gap:10px 16px}
+  .fb-field{display:flex;gap:10px;align-items:flex-start;min-width:0}
+  .fb-field label{flex:0 0 6.6em;color:var(--text-muted);font-size:13.5px;padding-top:5px;white-space:nowrap}
+  .fb-field .ctrl{flex:1;min-width:0}
+  .fb-in{width:100%;box-sizing:border-box;background:rgba(6,18,34,.94);border:1px solid rgba(64,160,255,.38);border-radius:2px;color:#e8f2ff;font:13.5px 'Noto Sans SC',sans-serif;padding:5px 8px;min-height:30px;outline:none}
+  .fb-in:focus{border-color:var(--accent-blue)}
+  .fb-in.ro{color:#b9d6ee;background:rgba(10,26,44,.6)}
+  .fb-in.ta{min-height:72px;resize:vertical;line-height:1.6}
+  .fb-hint{font-size:12px;color:var(--text-muted);line-height:1.6;margin-top:2px}
+  .mc-f.fb-f{padding:10px 16px 14px}
+  /* cz 取证窗（沿用明细页 cz 交互：查看 / 前后切换 / 补录图片） */
+  .cz-overlay{position:fixed;inset:0;z-index:3600;background:rgba(3,8,16,.86);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
+  .cz-overlay.on{display:flex}
+  .cz{width:min(880px,94vw);max-height:92vh;background:linear-gradient(180deg,#0a1a2e,#071322);border:1px solid rgba(64,160,255,.42);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.75)}
+  .cz-h{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid rgba(64,160,255,.18);background:rgba(8,24,44,.8)}
+  .cz-h .cz-t{font-size:16px;font-weight:700;color:#dff2ff}
+  .cz-h .cz-ts{font-size:12px;color:var(--text-muted)}
+  .cz-h .cz-n{font-size:12px;color:var(--dim);margin-left:2px}
+  .cz-h .cz-x{margin-left:auto;cursor:pointer;color:var(--text-muted);font-size:18px;line-height:1;padding:0 6px}
+  .cz-h .cz-x:hover{color:var(--red)}
+  .cz-b{position:relative;display:flex;align-items:center;background:#02070f;min-height:300px}
+  .cz-img{flex:1;height:min(52vh,420px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .cz-img svg,.cz-img img{max-width:100%;max-height:100%;width:auto;height:auto;display:block;object-fit:contain}
+  .cz-ar{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:54px;border:1px solid rgba(64,160,255,.32);background:rgba(5,16,30,.7);color:#bfe4ff;font-size:24px;cursor:pointer;border-radius:3px}
+  .cz-ar:hover{background:rgba(42,195,252,.2);color:#fff}
+  .cz-ar:disabled{opacity:.25;cursor:not-allowed}
+  .cz-ar.l{left:10px}.cz-ar.r{right:10px}
+  .cz-f{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid rgba(64,160,255,.16);background:rgba(6,18,34,.6);flex-wrap:wrap}
+  .cz-btn{font:13.5px 'Noto Sans SC',sans-serif;padding:5px 14px;border-radius:2px;background:rgba(42,195,252,.14);border:1px solid rgba(42,195,252,.5);color:#bfeeff;cursor:pointer}
+  .cz-btn:hover{background:rgba(42,195,252,.26);color:#fff}
+  .cz-btn.hidden{display:none}
+  .cz-meta{font-size:12px;color:var(--text-muted);margin-left:auto}
+  @media (max-width:680px){
+    .fb-info,.fb-form{grid-template-columns:1fr}
+    .fb-shots{grid-template-columns:1fr}
+    .fb-shot-frame{height:160px}
+    .fb-field label{flex-basis:5.8em}
+  }
+
   /* v3.62：毛玻璃减淡后，弹窗本体必须实体底色（原 --bg-card 顶部 alpha=0，背景会透上来） */
   .ai-modal,.alert-list-modal,.dispatch-modal,.movecar-modal,
   .plate-editor-modal,.tracking-modal,.sync-modal,.evt-detail-modal{
@@ -1316,6 +1386,91 @@
     </div>
   </div>
 </div>
+  <!-- v3.81：待回执 · 承办处置反馈（复用 mc-box） -->
+  <div class="fb-overlay" id="feedbackModal" onclick="closeFeedbackModal(event)">
+    <div class="mc-box fb-box" onclick="event.stopPropagation()">
+      <div class="mc-h fb-h">
+        <span class="tt">待回执 · 承办处置反馈</span>
+        <span class="mc-x" onclick="closeFeedbackModal()">✕</span>
+      </div>
+      <div class="fb-b">
+        <div class="fb-sec">
+          <div class="fb-sec-title">当前处置单</div>
+          <div class="fb-card fb-info">
+            <div class="fb-kv"><span class="k">事件编号</span><span class="v" id="fbEvent">--</span></div>
+            <div class="fb-kv"><span class="k">状态</span><span class="v"><span class="mc-chip dispatch" id="fbStatus">待回执</span></span></div>
+            <div class="fb-kv"><span class="k">承办单位</span><span class="v" id="fbUnitText">--</span></div>
+            <div class="fb-kv"><span class="k">创建时间</span><span class="v" id="fbCreated">--</span></div>
+            <div class="fb-kv"><span class="k">IRS流程单号</span><span class="v" id="fbIrs">--</span></div>
+            <div class="fb-kv"><span class="k">设备点位</span><span class="v" id="fbPoint">--</span></div>
+          </div>
+        </div>
+        <div class="fb-sec">
+          <div class="fb-sec-title">截图取证 <small>点击查看；处置后可补录图片</small></div>
+          <div class="fb-shots">
+            <div class="fb-shot">
+              <div class="fb-shot-frame" id="fbShotOngoing" onclick="openCz('ongoing')" title="点击查看持续占道取证"></div>
+              <div class="fb-shot-cap"><b>持续占道</b><span id="fbOngoingTime">--</span></div>
+            </div>
+            <div class="fb-shot">
+              <div class="fb-shot-frame" id="fbShotAfter" onclick="openCz('after')" title="点击查看 / 补录处置后取证"></div>
+              <div class="fb-shot-cap"><b>处置后</b><span id="fbAfterTime">点击查看 / 补录</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="fb-sec">
+          <div class="fb-sec-title">承办处置确认（必填）</div>
+          <div class="fb-card fb-form">
+            <div class="fb-field"><label>处置结果类别</label><div class="ctrl">
+              <select id="fbCategory" class="fb-in">
+                <option value="">请选择</option>
+                <option>已劝离</option><option>车辆已驶离</option><option>已依法处置</option><option>现场已清理</option><option>其他</option>
+              </select>
+            </div></div>
+            <div class="fb-field"><label>处置完成时间</label><div class="ctrl">
+              <input id="fbDoneAt" class="fb-in" type="text" autocomplete="off">
+              <div class="fb-hint" id="fbTimeHint"></div>
+            </div></div>
+            <div class="fb-field"><label>处置单位</label><div class="ctrl">
+              <input id="fbUnit" class="fb-in ro" type="text" readonly>
+            </div></div>
+            <div class="fb-field"><label>处置备注</label><div class="ctrl">
+              <textarea id="fbRemark" class="fb-in ta" placeholder="必填，说明现场处置结果（不限字数）"></textarea>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mc-f fb-f">
+        <button class="mc-btn" type="button" onclick="closeFeedbackModal()">取消</button>
+        <button class="mc-btn pri" type="button" id="fbSubmit" onclick="submitFeedback()">提交</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v3.81：cz 取证窗（查看 + 处置后补录图片） -->
+  <div class="cz-overlay" id="czZoom" onclick="closeCz(event)">
+    <div class="cz" onclick="event.stopPropagation()">
+      <div class="cz-h">
+        <span class="cz-t" id="czTitle">取证图</span>
+        <span class="cz-ts" id="czTs"></span>
+        <span class="cz-n" id="czCnt"></span>
+        <span class="cz-x" onclick="closeCz()">✕</span>
+      </div>
+      <div class="cz-b">
+        <button class="cz-ar l" id="czPrev" type="button" onclick="czNav(-1)" title="上一张">‹</button>
+        <div class="cz-img" id="czImg"></div>
+        <button class="cz-ar r" id="czNext" type="button" onclick="czNav(1)" title="下一张">›</button>
+      </div>
+      <div class="cz-f">
+        <button class="cz-btn hidden" id="czPickBtn" type="button" onclick="pickCzFile()">＋ 补录图片</button>
+        <span class="cz-meta" id="czMeta"></span>
+      </div>
+      <input type="file" id="czFile" accept="image/*" style="display:none" onchange="onCzPicked(this)">
+    </div>
+  </div>
+
+  <div class="flow-toast" id="flowToast" role="status" aria-live="polite"></div>
+
   <!-- 事件详情弹窗 -->
   <div class="evt-detail-overlay" id="evt-detail-overlay" onclick="closeEventDetail(event)">
     <div class="evt-detail-modal" onclick="event.stopPropagation()">
@@ -2474,6 +2629,11 @@
 
   // 预警列表「一键转派 / 一键研判 / 一键挪车」联动研判交办弹窗
   function openAlertDispatch(devCode,tab){
+    var _existFlow=_flowByDev[devCode];
+    if(_existFlow){
+      if(_existFlow.status==='待回执' && (tab||'dispatch')==='dispatch'){ openFeedbackModal(devCode); }
+      return;
+    }
     var list=_getAlertSource();
     var item=null;
     for(var i=0;i<list.length;i++){
@@ -2638,9 +2798,12 @@
       var desc=document.getElementById('silence-desc').value.replace(/\s/g,'');
       if(desc.length<10){alert('「其他」类研判内容必填，且不少于 10 字');return;}
     }
-    if(_dispatchAlertCode){
-      _silenceRecords[_dispatchAlertCode]={mode:_silenceMode,reason:_silenceLv2,days:days};
-      _markHandled(_dispatchAlertCode);
+    var _silencedDev=_dispatchAlertCode;
+    if(_silencedDev){
+      _silenceRecords[_silencedDev]={mode:_silenceMode,reason:_silenceLv2,days:days};
+      _markHandled(_silencedDev);
+      var _silModeName=_silenceModeName[_silenceMode]||'';
+      _aiTerminalStart(_silencedDev,'已研判['+_silModeName+']','研判成功：事件已研判关闭，10 秒后移出 AI 监测区','silenced');
     }
     _dispatchAlertCode=null;
     var toast=document.getElementById('dispatch-toast');
@@ -2703,33 +2866,63 @@
       alert('请选择转派单位');
       return;
     }
-    // 更新按钮状态
-    if(_dispatchAlertCode){
-      _dispatchDoneCodes[_dispatchAlertCode]=true;
-      _markHandled(_dispatchAlertCode);
-      _dispatchAlertCode=null;
-    }else{
-      var btns=document.querySelectorAll('.btn-dispatch');
-      if(btns[_dispatchCurrentIdx]){
-        btns[_dispatchCurrentIdx].classList.add('done');
-        btns[_dispatchCurrentIdx].textContent='已转派';
+    var dev=_dispatchAlertCode;
+    if(dev){
+      if(_flowByDev[dev]){
+        var oldF=_flowByDev[dev];
+        alert('该事件已创建 IRS 流程单 '+(oldF.irsNo||'')+'，不可重复转派（当前状态：'+oldF.status+'）。');
+        return;
       }
+      var now=_flowNow();
+      var item=_findAlertItem(dev)||{};
+      _flowSeq++;
+      _flowByDev[dev]={
+        eventCode:_flowEventCode(dev),
+        status:'待回执',
+        unit:unitVal,
+        dispositionCreatedAt:now,
+        irsNo:'IRS-'+now.slice(0,10).replace(/-/g,'')+'-'+_flowPad3(_flowSeq),
+        point:((item.addr||item.devName||'--')+' · '+dev),
+        ongoingTime:now.slice(11,19),
+        afterTime:'--',
+        ongoingSeed:11+((_flowSeq*7)%70),
+        afterSeed:23+((_flowSeq*5)%70),
+        afterImages:[],
+        afterIndex:0,
+        confirm:null
+      };
+      _dispatchDoneCodes[dev]=true;
+      _markHandled(dev);
+      _dispatchAlertCode=null;
+      renderAlertTable();
+      renderRtJudge();
+      _rateLive.judge+=2;
+      _rateLive.transfer+=1;
+      updateJudgeStats();
+      var toast=document.getElementById('dispatch-toast');
+      if(toast){toast.textContent='已创建 IRS 流程单 '+_flowByDev[dev].irsNo+' · 待回执';toast.classList.add('show');}
+      document.getElementById('dispatch-submit-btn').disabled=true;
+      _dispatchToastTimer=setTimeout(function(){
+        closeDispatchModal();
+        _dispatchToastTimer=null;
+      },1800);
+      return;
     }
-    // 重新渲染列表 + 刷新统计
+    // 兜底：非预警列表来源的旧待办按钮
+    var btns=document.querySelectorAll('.btn-dispatch');
+    if(btns[_dispatchCurrentIdx]){
+      btns[_dispatchCurrentIdx].classList.add('done');
+      btns[_dispatchCurrentIdx].textContent='已创建 IRS 流程单';
+    }
     renderAlertTable();
-    _rateLive.judge+=2;      // 已研判 +1，今日研判率上升
-    _rateLive.transfer+=1;   // 已转派 +1，今日转派率上升
     updateJudgeStats();
-    // 禁用提交按钮
     document.getElementById('dispatch-submit-btn').disabled=true;
-    // 显示toast
-    var toast=document.getElementById('dispatch-toast');
-    if(toast)toast.classList.add('show');
-    // 3秒后关闭
+    var toast2=document.getElementById('dispatch-toast');
+    if(toast2)toast2.classList.add('show');
     _dispatchToastTimer=setTimeout(function(){
       closeDispatchModal();
       _dispatchToastTimer=null;
-    },3000);
+    },1800);
   }
 
   // 点击弹窗外部关闭下拉
@@ -3357,21 +3550,39 @@
     if(str.length<=n)return str;
     return str.substring(0,n)+'…';
   }
-  // 研判处置操作列：仅「一键转派」（一键研判通过弹窗 TAB 切换）
+  // 研判处置操作列：有 IRS 待回执时「承办处置」；已办结后「查看明细」；否则「一键转派」
   function _renderJudgeActions(r){
+    var f=_flowByDev[r.devCode];
+    if(f){
+      if(f.status==='待回执'){
+        return '<td class="text-center"><div class="alert-actions">'+
+          '<span class="alert-action-btn dispatch" onclick="openFeedbackModal(\''+r.devCode+'\')" title="待回执 · 承办处置反馈">承办处置</span>'+
+          '</div></td>';
+      }
+      return '<td class="text-center"><div class="alert-actions">'+
+        '<span class="alert-action-btn dispatch done" onclick="openBiPanel(\''+r.devCode+'\',\''+f.eventCode+'\')" title="查看研判明细">查看明细</span>'+
+        '</div></td>';
+    }
     var judged=!!(_dispatchDoneCodes[r.devCode]||_silenceRecords[r.devCode]);
     return '<td class="text-center"><div class="alert-actions">'+
       '<span class="alert-action-btn dispatch'+(judged?' done':'')+'" onclick="openAlertDispatch(\''+r.devCode+'\',\'dispatch\')">一键转派</span>'+
       '</div></td>';
   }
-  // 研判结果状态列：三态，均可点击查看该设备的研判/处置明细
+  // 研判结果状态列：有事件处置信息优先；仅待回执在驾驶舱显示（待IRS核销在驾驶舱按已办结展示，精确标签只用于BI明细）
   function _renderJudgeResult(r){
     var tip='查看该设备的研判处置明细';
+    var ff=_flowByDev[r.devCode];
+    if(ff){
+      if(ff.status==='待回执'){
+        return '<span class="alert-result-chip dispatched clickable" onclick="openFeedbackModal(\''+r.devCode+'\')" title="待回执 · 承办处置反馈">待回执</span>';
+      }
+      return '<span class="alert-result-chip done clickable" onclick="openBiPanel(\''+r.devCode+'\',\''+ff.eventCode+'\')" title="事件已办结（待IRS核销按已办结）">已办结</span>';
+    }
     if(_moveDoneCodes[r.devCode] === 'pending'){
       return '<span class="alert-result-chip warning clickable" onclick="openMoveConfirm(\''+r.devCode+'\')" title="已通知挪车，15 分钟复核未通过，点击人工确认">待驶离</span>';
     }
     if(_moveDoneCodes[r.devCode]){
-      return '<span class="alert-result-chip moved clickable" onclick="openBiPanel(\''+r.devCode+'\',\''+(r.evtCode||'')+'\')" title="'+tip+'">已挪车</span>';
+      return '<span class="alert-result-chip done clickable" onclick="openBiPanel(\''+r.devCode+'\',\''+(r.evtCode||'')+'\')" title="'+tip+'">已办结</span>';
     }
     if(_dispatchDoneCodes[r.devCode]){
       return '<span class="alert-result-chip dispatched clickable" onclick="openBiPanel(\''+r.devCode+'\',\''+(r.evtCode||'')+'\')" title="'+tip+'">已转派</span>';
@@ -3381,7 +3592,7 @@
       var modeName=_silenceModeName[rec.mode]||'';
       return '<span class="alert-result-chip silenced clickable" onclick="openBiPanel(\''+r.devCode+'\',\''+(r.evtCode||'')+'\')" title="'+tip+'">已研判<span class="silence-mode-tag">['+modeName+']</span><i class="chip-x" onclick="event.stopPropagation();unsilenceDevice(\''+r.devCode+'\')" title="撤销研判">✕</i></span>';
     }
-    return '<span class="alert-result-chip pending clickable" onclick="openBiPanel(\''+r.devCode+'\',\''+(r.evtCodePending||'')+'\')" title="'+tip+'">未研判</span>';
+    return '<span class="alert-result-chip pending clickable" onclick="openBiPanel(\''+r.devCode+'\',\''+(r.evtCodePending||'')+'\')" title="'+tip+'">待研判</span>';
   }
   // v3.65：首页三张监控卡的状态 chip（点击直达研判交办·一键研判 TAB）
   function _rtJudgeChip(cls, txt, dev){
@@ -3395,21 +3606,271 @@
       var dev = DEVS[i];
       var el = document.getElementById('rt-j-' + dev);
       if(!el) continue;
+      var panel = (el.closest ? el.closest('.monitor-panel') : null);
+      if(_aiHidden[dev]){
+        el.innerHTML = '';
+        if(panel) panel.style.display = 'none';
+        continue;
+      }
+      if(panel) panel.style.display = '';
+      if(_aiLinger[dev]){
+        var lg = _aiLinger[dev];
+        el.innerHTML = '<span class="alert-result-chip ' + (lg.cls || 'silenced') + ' rt-chip" title="10 秒后移出 AI 监测区">' + lg.label + '</span>';
+        continue;
+      }
+      var f = _flowByDev[dev];
+      if(f){
+        if(f.status === '待回执'){
+          el.innerHTML = '<span class="alert-result-chip dispatched clickable rt-chip"'
+            + ' onclick="openFeedbackModal(\'' + dev + '\')" title="待回执 · 承办处置反馈">待回执</span>';
+          continue;
+        }
+        _aiHidden[dev] = true;
+        if(panel) panel.style.display = 'none';
+        continue;
+      }
       if(_moveDoneCodes[dev] === 'pending'){
         el.innerHTML = '<span class="alert-result-chip warning clickable rt-chip"'
           + ' onclick="openMoveConfirm(\'' + dev + '\')" title="待驶离，点击人工确认">待驶离</span>';
       } else if(_moveDoneCodes[dev]){
-        el.innerHTML = _rtJudgeChip('moved', '已挪车', dev);
+        el.innerHTML = '<span class="alert-result-chip done rt-chip" title="事件已办结">已办结</span>';
       } else if(_dispatchDoneCodes[dev]){
         el.innerHTML = _rtJudgeChip('dispatched', '已转派', dev);
       } else if(_silenceRecords[dev]){
         var nm = _silenceModeName[_silenceRecords[dev].mode] || '';
-        el.innerHTML = _rtJudgeChip('silenced', '已研判[' + nm + ']', dev);
+        el.innerHTML = '<span class="alert-result-chip silenced rt-chip" title="事件已研判关闭">已研判[' + nm + ']</span>';
       } else {
-        el.innerHTML = _rtJudgeChip('pending', '未研判', dev);
+        el.innerHTML = _rtJudgeChip('pending', '待研判', dev);
       }
     }
   }
+
+  /* ===== v3.81 研判处置 r2：事件单唯一、待回执反馈（mc-box）、待IRS核销、AI区驻留/移出、cz补录 ===== */
+  var _flowByDev = {};
+  var _flowSeq = 0;
+  var _fbDev = '';
+  var _czWhich = 'after';
+  var _czIndex = 0;
+  var _aiLinger = {};
+  var _aiHidden = {};
+  var _flowToastTimer = null;
+
+  function _pad2(n){ return n<10 ? '0'+n : ''+n; }
+  function _flowNow(){
+    var d=new Date();
+    return d.getFullYear()+'-'+_pad2(d.getMonth()+1)+'-'+_pad2(d.getDate())+' '+_pad2(d.getHours())+':'+_pad2(d.getMinutes())+':'+_pad2(d.getSeconds());
+  }
+  function _flowPad3(n){ return n<10 ? '00'+n : (n<100 ? '0'+n : ''+n); }
+  function _findAlertItem(dev){
+    var lists=[_alertWarnData,_alertDeviceData];
+    for(var k=0;k<lists.length;k++)for(var i=0;i<lists[k].length;i++) if(lists[k][i].devCode===dev) return lists[k][i];
+    return null;
+  }
+  function _flowEventCode(dev){
+    var item=_findAlertItem(dev);
+    if(item && (item.evtCode || item.evtCodePending)) return item.evtCode || item.evtCodePending;
+    return '0120261208'+String(dev).slice(-4);
+  }
+  function _flowToast(msg, ms){
+    var el=document.getElementById('flowToast'); if(!el) return;
+    el.textContent=msg; el.classList.add('show');
+    clearTimeout(_flowToastTimer);
+    _flowToastTimer=setTimeout(function(){ el.classList.remove('show'); }, ms||3600);
+  }
+  function _aiTerminalStart(dev,label,msg,cls){
+    if(!dev) return;
+    if(_aiLinger[dev] && _aiLinger[dev].timer) clearTimeout(_aiLinger[dev].timer);
+    var token=String(Date.now())+'_'+Math.random();
+    _aiLinger[dev]={label:label, cls:cls||'silenced', token:token};
+    _flowToast(msg,4200);
+    renderRtJudge();
+    _aiLinger[dev].timer=setTimeout(function(){
+      if(!_aiLinger[dev] || _aiLinger[dev].token!==token) return;
+      delete _aiLinger[dev];
+      _aiHidden[dev]=true;
+      renderRtJudge();
+    },10000);
+  }
+  function _aiImmediateExit(dev,msg){
+    if(!dev) return;
+    if(_aiLinger[dev] && _aiLinger[dev].timer) clearTimeout(_aiLinger[dev].timer);
+    delete _aiLinger[dev];
+    _aiHidden[dev]=true;
+    renderRtJudge();
+    _flowToast(msg,4200);
+  }
+  function _seedPendingFeedback(){
+    var dev='50010301100100001';
+    _flowByDev[dev]={
+      eventCode:'01202611290002',
+      status:'待回执',
+      unit:'大溪沟街道',
+      dispositionCreatedAt:'2026-11-29 17:05:10',
+      irsNo:'IRS-20261129-001',
+      point:'大溪沟正街12号1F消防通道 · 50010301100100001',
+      ongoingTime:'08:00:15',
+      afterTime:'08:42:10',
+      ongoingSeed:11,
+      afterSeed:24,
+      afterImages:[],
+      afterIndex:0,
+      confirm:null
+    };
+    _flowSeq=1;
+  }
+  _seedPendingFeedback();
+
+  function _fbCamSvg(seed,time){ return _camSVG({time:time||'--', seed:seed||11}); }
+  function _renderFbShots(){
+    var f=_flowByDev[_fbDev]; if(!f) return;
+    var on=document.getElementById('fbShotOngoing');
+    if(on) on.innerHTML=_fbCamSvg(f.ongoingSeed,f.ongoingTime);
+    var after=document.getElementById('fbShotAfter');
+    if(after){
+      var idx=f.afterIndex||0;
+      var img=(idx>0 && f.afterImages && f.afterImages[idx-1]) ? f.afterImages[idx-1] : null;
+      after.innerHTML = img ? ('<img src="'+img.url+'" alt="处置后取证">') : _fbCamSvg(f.afterSeed,f.afterTime);
+    }
+    var ot=document.getElementById('fbOngoingTime'); if(ot) ot.textContent=f.ongoingTime||'--';
+    var at=document.getElementById('fbAfterTime');
+    if(at) at.textContent=(f.afterImages && f.afterImages.length) ? ('已补录 '+f.afterImages.length+' 张') : '点击查看 / 补录';
+  }
+  function openFeedbackModal(dev){
+    var f=_flowByDev[dev]; if(!f || f.status!=='待回执') return;
+    _fbDev=dev;
+    document.getElementById('fbEvent').textContent=f.eventCode||'--';
+    document.getElementById('fbStatus').textContent='待回执';
+    document.getElementById('fbUnitText').textContent=f.unit||'--';
+    document.getElementById('fbCreated').textContent=f.dispositionCreatedAt||'--';
+    document.getElementById('fbIrs').textContent=f.irsNo||'--';
+    document.getElementById('fbPoint').textContent=f.point||'--';
+    document.getElementById('fbCategory').value='';
+    document.getElementById('fbDoneAt').value=_flowNow();
+    document.getElementById('fbUnit').value=f.unit||'';
+    document.getElementById('fbRemark').value='';
+    document.getElementById('fbTimeHint').textContent='可修改；不得早于当前处置单创建时间 '+(f.dispositionCreatedAt||'--')+'，不得晚于提交时间';
+    _renderFbShots();
+    document.getElementById('feedbackModal').classList.add('on');
+    document.body.style.overflow='hidden';
+  }
+  function closeFeedbackModal(e){
+    if(e && e.target !== document.getElementById('feedbackModal')) return;
+    document.getElementById('feedbackModal').classList.remove('on');
+    _fbDev='';
+    document.body.style.overflow='';
+  }
+  function submitFeedback(){
+    var dev=_fbDev, f=_flowByDev[dev];
+    if(!f || f.status!=='待回执') return;
+    var cat=document.getElementById('fbCategory').value||'';
+    var doneAt=(document.getElementById('fbDoneAt').value||'').trim();
+    var remark=(document.getElementById('fbRemark').value||'').trim();
+    if(!cat){ alert('请选择处置结果类别'); return; }
+    if(!doneAt){ alert('请填写处置完成时间'); return; }
+    if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(doneAt)){ alert('处置完成时间格式应为 YYYY-MM-DD HH:mm:ss'); return; }
+    if(doneAt < f.dispositionCreatedAt){ alert('处置完成时间不得早于当前处置单创建时间（'+f.dispositionCreatedAt+'）'); return; }
+    var now=_flowNow();
+    if(doneAt > now){ alert('处置完成时间不得晚于提交时间'); return; }
+    if(!remark){ alert('请填写处置备注（必填，不限字数）'); return; }
+    f.confirm={category:cat, doneAt:doneAt, unit:f.unit, remark:remark, submittedAt:now};
+    f.status='待IRS核销';
+    closeFeedbackModal();
+    _markHandled(dev);
+    renderAlertTable();
+    _aiImmediateExit(dev,'提交成功：事件已办结（待 IRS 核销），已从 AI 监测区移出');
+  }
+
+  /* ---- cz 取证窗：持续占道只读 / 处置后可补录 ---- */
+  function _czItems(){
+    var f=_flowByDev[_fbDev]; if(!f) return [];
+    if(_czWhich==='ongoing') return [{type:'svg', seed:f.ongoingSeed, time:f.ongoingTime}];
+    var arr=[{type:'svg', seed:f.afterSeed, time:f.afterTime}];
+    (f.afterImages||[]).forEach(function(it){ arr.push({type:'img', url:it.url, time:it.at, name:it.name}); });
+    return arr;
+  }
+  function renderCz(){
+    var f=_flowByDev[_fbDev]; if(!f) return;
+    var items=_czItems(); if(!items.length) return;
+    if(_czWhich==='after'){ _czIndex=f.afterIndex||0; }
+    if(_czIndex<0) _czIndex=0;
+    if(_czIndex>=items.length) _czIndex=items.length-1;
+    var it=items[_czIndex];
+    document.getElementById('czTitle').textContent='取证图 · '+(_czWhich==='ongoing'?'持续占道':'处置后');
+    document.getElementById('czTs').textContent=it.time||'';
+    document.getElementById('czCnt').textContent=items.length>1 ? ((_czIndex+1)+' / '+items.length) : '';
+    var img=document.getElementById('czImg');
+    if(it.type==='img'){ img.innerHTML='<img src="'+it.url+'" alt="处置后取证">'; }
+    else { img.innerHTML=_camSVG({time:it.time||'--', seed:it.seed||24}); }
+    document.getElementById('czPrev').disabled=(_czIndex<=0);
+    document.getElementById('czNext').disabled=(_czIndex>=items.length-1);
+    document.getElementById('czPickBtn').classList.toggle('hidden', _czWhich!=='after');
+    document.getElementById('czMeta').textContent=(_czWhich==='after') ? '补录后并入处置后图池；IRS 回流图同池展示，不标来源' : '持续占道取证（只读）';
+  }
+  function openCz(which){
+    var f=_flowByDev[_fbDev]; if(!f) return;
+    _czWhich=which;
+    _czIndex=(which==='after') ? (f.afterIndex||0) : 0;
+    renderCz();
+    document.getElementById('czZoom').classList.add('on');
+  }
+  function closeCz(e){
+    if(e && e.target !== document.getElementById('czZoom')) return;
+    document.getElementById('czZoom').classList.remove('on');
+  }
+  function czNav(dir){
+    var items=_czItems(); if(!items.length) return;
+    var ni=_czIndex+dir;
+    if(ni<0 || ni>=items.length) return;
+    _czIndex=ni;
+    if(_czWhich==='after'){ var f=_flowByDev[_fbDev]; if(f){ f.afterIndex=_czIndex; _renderFbShots(); } }
+    renderCz();
+  }
+  function pickCzFile(){
+    var input=document.getElementById('czFile'); if(input) input.click();
+  }
+  function onCzPicked(input){
+    var file=input.files && input.files[0];
+    if(!file){ return; }
+    var f=_flowByDev[_fbDev]; if(!f){ input.value=''; return; }
+    var reader=new FileReader();
+    reader.onload=function(){
+      f.afterImages=f.afterImages||[];
+      f.afterImages.push({url:reader.result, name:file.name, at:_flowNow()});
+      f.afterIndex=f.afterImages.length;
+      _czWhich='after';
+      _czIndex=f.afterIndex;
+      _renderFbShots();
+      renderCz();
+      input.value='';
+    };
+    reader.onerror=function(){ alert('图片读取失败，请重试'); input.value=''; };
+    reader.readAsDataURL(file);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var cz=document.getElementById('czZoom');
+    if(cz && cz.classList.contains('on')){ closeCz(); return; }
+    var fb=document.getElementById('feedbackModal');
+    if(fb && fb.classList.contains('on')){ closeFeedbackModal(); }
+  });
+
+  window.openFeedbackModal=openFeedbackModal;
+  window.closeFeedbackModal=closeFeedbackModal;
+  window.submitFeedback=submitFeedback;
+  window.openCz=openCz;
+  window.closeCz=closeCz;
+  window.czNav=czNav;
+  window.pickCzFile=pickCzFile;
+  window.onCzPicked=onCzPicked;
+  window.flowDebugState=function(){
+    var out={};
+    for(var d in _flowByDev){
+      var f=_flowByDev[d];
+      out[d]={eventCode:f.eventCode,status:f.status,unit:f.unit,dispositionCreatedAt:f.dispositionCreatedAt,irsNo:f.irsNo,point:f.point,confirm:f.confirm,afterImages:(f.afterImages||[]).length,afterIndex:f.afterIndex,hidden:!!_aiHidden[d],lingering:_aiLinger[d]?{label:_aiLinger[d].label}:null};
+    }
+    return out;
+  };
 
   /* v3.68：待确认 · 人工介入 */
   var _mcDev = '';
@@ -3457,8 +3918,10 @@
       openAlertDispatch(dev, 'dispatch');
       return;
     }
-    if(act === 'done'){ _moveDoneCodes[dev] = true; }
-    else { _moveDoneCodes[dev] = 'pending'; }
+    if(act === 'done'){
+      _moveDoneCodes[dev] = true;
+      _aiTerminalStart(dev,'已办结','操作成功：事件已办结，10 秒后移出 AI 监测区','done');
+    } else { _moveDoneCodes[dev] = 'pending'; }
     closeMoveConfirm();
     renderAlertTable();
     renderRtJudge();
