@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>高层建筑消防安全综合智管 v3.81（研判处置 r2）</title>
+<title>高层建筑消防安全综合智管 v3.85（消防车保畅 · 风险/分类筛选排序 + 预警情况）</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
   /* 优设标题黑 — 自托管本地字体（永久免费可商用） */
@@ -536,6 +536,21 @@
   .alert-table tbody tr:nth-child(even){background:rgba(26,91,147,0.30)}
   .alert-table tbody tr:nth-child(even):hover{background:rgba(42,195,252,0.06)}
   .alert-table .text-center{text-align:center}
+  /* v3.84：风险列（预警列表 / 设备列表） */
+  .alert-risk{display:inline-block;min-width:40px;padding:0 .34rem;border-radius:2px;font-size:.76rem;font-weight:700;line-height:1.55;border:1px solid transparent;white-space:nowrap}
+  .alert-risk.major{color:#ff8a8a;background:rgba(255,74,74,.15);border-color:rgba(255,74,74,.5)}
+  .alert-risk.larger{color:#ffc58a;background:rgba(255,165,61,.14);border-color:rgba(255,165,61,.5)}
+  .alert-risk.normal{color:#ffe59a;background:rgba(255,214,102,.12);border-color:rgba(255,214,102,.48)}
+  .alert-risk.lower{color:#8fc2ff;background:rgba(74,158,255,.15);border-color:rgba(74,158,255,.52)}
+  .alert-risk.low{color:#7df0cd;background:rgba(51,230,176,.13);border-color:rgba(51,230,176,.48)}
+  .alert-risk.none{color:#6f8fb0}
+  .alert-table{min-width:100%}
+  .alert-table-shell{border-bottom:1px solid var(--border)}
+  .alert-table-wrapper{scrollbar-width:thin;scrollbar-color:rgba(42,195,252,.5) rgba(6,24,46,.4)}
+  .alert-table-wrapper::-webkit-scrollbar{height:9px;width:9px}
+  .alert-table-wrapper::-webkit-scrollbar-thumb{background:rgba(42,195,252,.42);border-radius:4px}
+  .alert-table-wrapper::-webkit-scrollbar-track{background:rgba(6,24,46,.4)}
+
   /* 状态标签 */
   .alert-status-chip{display:inline-block;padding:0.1rem 0.4rem;border-radius:2px;font-size:0.8rem;font-weight:500;letter-spacing:.02em}
   .alert-status-chip.online{background:rgba(51,204,102,0.12);color:var(--green);border:1px solid rgba(51,204,102,0.25)}
@@ -1145,6 +1160,138 @@
   .plate-editor-modal,.tracking-modal,.sync-modal,.evt-detail-modal{
     background:linear-gradient(180deg,#0a1a2e 0%,#071322 100%);
     box-shadow:0 24px 70px rgba(0,0,0,.78),0 0 0 1px rgba(64,160,255,.16)}
+
+  /* ================= v3.85：筛选排序扩展 + 预警情况弹窗 ================= */
+  .th-sort{display:inline-flex;align-items:center;gap:1px;margin-left:4px;vertical-align:-1px;padding:0 4px;border:1px solid rgba(42,195,252,.26);border-radius:2px;background:rgba(42,195,252,.07);color:#6f93b5;font-family:inherit;font-size:0.7rem;line-height:1.35;cursor:pointer;transition:.15s;white-space:nowrap}
+  .th-sort .ar{font-weight:700;opacity:.5;line-height:1.1}
+  .th-sort:hover{background:rgba(42,195,252,.2);color:#dff5ff;border-color:rgba(42,195,252,.6)}
+  .th-sort:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  .th-sort.sort-desc,.th-sort.sort-asc{background:rgba(42,195,252,.18);border-color:rgba(42,195,252,.62);color:#dff5ff}
+  .th-sort.sort-desc .ar.dn,.th-sort.sort-asc .ar.up{opacity:1;color:#7fe3ff;text-shadow:0 0 7px rgba(42,195,252,.75)}
+  .alert-type-link{display:inline-block;color:#7fe3ff;font-weight:600;line-height:1.35;border-bottom:1px dashed rgba(42,195,252,.6);padding:0 1px;border-radius:2px;cursor:pointer;transition:.15s}
+  .alert-type-link:hover{color:#fff;background:rgba(42,195,252,.2);border-bottom-color:#fff}
+  .alert-type-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .alert-type-text{color:var(--text-secondary)}
+
+  /* ---- 预警情况弹窗 ---- */
+  .wc-overlay{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;background:rgba(2,8,18,.64);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
+  .wc-overlay.show{display:flex}
+  .wc-modal{width:min(940px,94vw);max-height:93vh;display:flex;flex-direction:column;overflow:hidden;border-radius:10px;border:1px solid rgba(42,195,252,.42);background:linear-gradient(180deg,#0a2748 0%,#071a31 42%,#04101e 100%);box-shadow:0 26px 90px rgba(0,0,0,.74),0 0 0 1px rgba(255,255,255,.03) inset,0 0 60px rgba(42,195,252,.1);color:var(--text-primary);font-size:14px}
+  .wc-head{flex-shrink:0;padding:12px 20px 12px;background:linear-gradient(180deg,rgba(20,74,122,.55),rgba(8,30,55,.15));border-bottom:1px solid rgba(42,195,252,.2)}
+  .wc-title-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .wc-title{position:relative;margin:0;padding-left:12px;font-size:18px;font-weight:700;letter-spacing:.06em;color:#eaf6ff;line-height:1.3}
+  .wc-title::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:4px;height:1.05em;border-radius:1px;background:linear-gradient(180deg,#7fe3ff,#1a6dbf);box-shadow:0 0 9px rgba(42,195,252,.65)}
+  .wc-close{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(120,200,255,.42);background:rgba(8,24,44,.8);color:#bfe6ff;font-size:15px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.15s;font-family:inherit}
+  .wc-close:hover{background:var(--accent-blue);color:#031624;border-color:#fff}
+  .wc-point-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
+  .wc-point-k,.wc-type-k{color:var(--text-muted);font-size:13px}
+  .wc-point-name{font-size:18px;font-weight:700;color:#e8f5ff;letter-spacing:.02em;line-height:1.35}
+  .wc-occ{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:2px;border:1px solid rgba(120,150,175,.5);background:rgba(90,120,150,.14);color:#a9c2d8;font-size:12px;font-weight:600;line-height:1}
+  .wc-occ.on{color:#ffd28a;border-color:rgba(255,170,60,.6);background:rgba(255,153,51,.14)}
+  .wc-occ.on::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff9933;margin-right:5px;box-shadow:0 0 6px rgba(255,153,51,.8);animation:wcBlink 1.4s ease-in-out infinite}
+  @keyframes wcBlink{0%,100%{opacity:1}50%{opacity:.35}}
+  .wc-sep{width:1px;height:16px;background:rgba(120,180,230,.28);margin:0 6px}
+  .wc-type-v{color:#e2f3ff;font-weight:600;border-bottom:1px dashed rgba(42,195,252,.45);cursor:help}
+  .wc-video{position:relative;display:block;width:100%;height:clamp(200px,30vh,300px);padding:0;border:1px solid rgba(42,195,252,.38);border-radius:6px;overflow:hidden;background:#020a14;cursor:zoom-in;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+  .wc-video:hover{border-color:#7fe3ff;box-shadow:0 0 0 1px rgba(42,195,252,.35),0 0 24px rgba(42,195,252,.22)}
+  .wc-video:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .wc-video img{display:block;width:100%;height:100%;object-fit:cover}
+  .wc-live-badge{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:3px;background:rgba(4,12,24,.72);border:1px solid rgba(255,90,90,.55);color:#ffd6d6;font-size:12px;font-weight:600;letter-spacing:.04em}
+  .wc-live-badge i{width:7px;height:7px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 8px rgba(255,77,79,.9);animation:wcBlink 1.4s ease-in-out infinite}
+  .wc-video-ts{position:absolute;right:10px;top:10px;height:24px;line-height:24px;padding:0 9px;border-radius:3px;background:rgba(4,12,24,.72);border:1px solid rgba(42,195,252,.3);color:#bfe4ff;font-size:12px;font-variant-numeric:tabular-nums}
+  .wc-play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(6,20,38,.55);border:1px solid rgba(140,220,255,.6);color:#dff5ff;box-shadow:0 0 26px rgba(42,195,252,.25);pointer-events:none}
+  .wc-play svg{width:26px;height:26px;fill:currentColor;margin-left:3px}
+  .wc-video-tip{position:absolute;right:10px;bottom:10px;padding:2px 8px;border-radius:3px;background:rgba(4,12,24,.72);border:1px solid rgba(42,195,252,.28);color:#bfe4ff;font-size:12px}
+  .wc-tabs{flex-shrink:0;display:flex;align-items:flex-end;gap:4px;padding:8px 20px 0;border-bottom:1px solid rgba(42,195,252,.22);background:rgba(6,22,42,.5)}
+  .wc-tab{appearance:none;border:1px solid transparent;border-bottom:none;background:transparent;color:#8fb0cc;font-family:inherit;font-size:15px;font-weight:600;line-height:1.3;padding:8px 16px;border-radius:4px 4px 0 0;cursor:pointer;position:relative;transition:.15s}
+  .wc-tab:hover{color:#e6f5ff;background:rgba(42,195,252,.08)}
+  .wc-tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .wc-tab.active{color:#eaf7ff;background:linear-gradient(180deg,rgba(42,195,252,.18),rgba(42,195,252,.04));border-color:rgba(42,195,252,.42)}
+  .wc-tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#7fe3ff,#2ac3fc)}
+  .wc-hfilter{flex-shrink:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 20px;background:rgba(7,26,48,.72);border-bottom:1px solid rgba(42,195,252,.16);font-size:13px}
+  .wc-hf-label{color:var(--text-muted)}
+  .wc-chip{appearance:none;border:1px solid rgba(64,160,255,.32);background:rgba(42,195,252,.05);color:#a9c9e6;font-family:inherit;font-size:13px;line-height:1.3;padding:3px 10px;border-radius:3px;cursor:pointer;transition:.15s}
+  .wc-chip:hover{border-color:#7fe3ff;color:#fff;background:rgba(42,195,252,.16)}
+  .wc-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .wc-chip.on{background:rgba(42,195,252,.24);border-color:#7fe3ff;color:#fff;font-weight:600}
+  .wc-hf-sep{width:1px;height:16px;background:rgba(120,180,230,.25);margin:0 2px}
+  .wc-date{color-scheme:dark;border:1px solid rgba(64,160,255,.36);background:rgba(4,18,36,.92);color:#d7ecff;font-family:inherit;font-size:13px;line-height:1.3;padding:3px 6px;border-radius:3px;outline:none}
+  .wc-date:focus{border-color:#7fe3ff;box-shadow:0 0 0 2px rgba(42,195,252,.2)}
+  .wc-hf-tilde{color:var(--text-muted)}
+  .wc-hf-note{margin-left:auto;color:var(--text-muted);font-size:13px;white-space:nowrap}
+  .wc-body{flex:1;min-height:0;overflow-y:auto;padding:12px 20px 4px;scrollbar-width:thin;scrollbar-color:rgba(42,195,252,.45) rgba(6,24,46,.3)}
+  .wc-body::-webkit-scrollbar{width:8px}
+  .wc-body::-webkit-scrollbar-thumb{background:rgba(42,195,252,.4);border-radius:4px}
+  .wc-empty{padding:46px 10px;text-align:center;color:var(--text-muted);font-size:14px}
+  .wc-ev{border:1px solid rgba(42,195,252,.16);border-radius:6px;background:rgba(7,25,47,.62);margin-bottom:10px;overflow:hidden;transition:border-color .15s,background .15s}
+  .wc-ev.open{border-color:rgba(42,195,252,.45);background:rgba(8,30,56,.78)}
+  .wc-ev-h{width:100%;display:flex;align-items:center;gap:6px;padding:10px 12px;border:0;background:transparent;color:#d4e8fb;font-family:inherit;font-size:15px;line-height:1.4;text-align:left;cursor:pointer;transition:.15s}
+  .wc-ev-h:hover{background:rgba(42,195,252,.08);color:#fff}
+  .wc-ev-h:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  .wc-ev-idx{color:#7fe3ff;font-weight:700;min-width:1.6em}
+  .wc-ev-time{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.02em}
+  .wc-ev-kind{color:#ff8f8f;font-weight:700;margin-left:2px}
+  .wc-ev-caret{margin-left:auto;color:#7fb8e6;font-size:11px;line-height:1;transition:transform .18s ease;transform:rotate(180deg)}
+  .wc-ev.open .wc-ev-caret{transform:rotate(0)}
+  .wc-ev-body{display:none;padding:0 14px 12px}
+  .wc-ev.open .wc-ev-body{display:block}
+  .wc-ev-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 10px;border-top:1px dashed rgba(42,195,252,.18);border-bottom:1px dashed rgba(42,195,252,.14)}
+  .wc-k{color:var(--text-muted);font-size:13px}
+  .wc-status-chip{display:inline-flex;align-items:center;height:23px;padding:0 9px;border-radius:2px;font-size:13px;font-weight:600;line-height:1;border:1px solid transparent;white-space:nowrap}
+  .wc-status-chip.wait{color:#a9c2d8;border-color:rgba(120,150,175,.45);background:rgba(90,120,150,.14)}
+  .wc-status-chip.proc{color:#8fe6ff;border-color:rgba(42,195,252,.52);background:rgba(42,195,252,.14)}
+  .wc-status-chip.disp{color:#9fc0ff;border-color:rgba(110,160,255,.55);background:rgba(90,140,255,.15)}
+  .wc-status-chip.done{color:#86efc5;border-color:rgba(46,230,166,.5);background:rgba(46,230,166,.12)}
+  .wc-status-chip.false{color:#ff9a9a;border-color:rgba(255,90,90,.5);background:rgba(255,90,90,.12)}
+  .wc-acts{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}
+  .wc-act{appearance:none;border:1px solid rgba(42,195,252,.32);background:rgba(42,195,252,.07);color:#bfe4ff;font-family:inherit;font-size:13px;line-height:1.3;padding:4px 14px;border-radius:3px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .wc-act:hover{background:rgba(42,195,252,.2);border-color:#7fe3ff;color:#fff}
+  .wc-act:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .wc-act.on[data-act="processing"]{background:rgba(42,195,252,.3);border-color:#7fe3ff;color:#fff;font-weight:700}
+  .wc-act.on[data-act="dispatch"]{background:rgba(98,148,255,.3);border-color:#9fc0ff;color:#fff;font-weight:700}
+  .wc-act.on[data-act="done"]{background:rgba(46,230,166,.24);border-color:#7df0cd;color:#e9fff8;font-weight:700}
+  .wc-act.on[data-act="false"]{background:rgba(255,90,90,.22);border-color:#ff9a9a;color:#ffecec;font-weight:700}
+  .wc-readonly{margin-left:auto;color:#7d97b0;font-size:13px;border:1px dashed rgba(120,160,195,.34);border-radius:3px;padding:2px 8px;white-space:nowrap}
+  .wc-tl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 4px 10px}
+  .wc-tl-col{min-width:0}
+  .wc-tl-col.right{text-align:right}
+  .wc-tl-k{color:var(--text-muted);font-size:13px;line-height:1.5;margin-bottom:2px}
+  .wc-tl-v{color:#e6f4ff;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+  .wc-tl-mid{position:relative;display:flex;align-items:center;justify-content:center;min-width:120px;height:30px}
+  .wc-tl-mid::before{content:"";position:absolute;left:-14px;right:-14px;top:50%;border-top:1px dashed rgba(110,190,240,.5)}
+  .wc-tl-mid::after{content:"";position:absolute;right:-14px;top:50%;width:6px;height:6px;margin-top:-3px;border-top:1px solid rgba(110,190,240,.75);border-right:1px solid rgba(110,190,240,.75);transform:rotate(45deg)}
+  .wc-dur{position:relative;z-index:1;padding:1px 10px;border-radius:3px;background:#071b33;border:1px solid rgba(42,195,252,.28);color:#8fe6ff;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wc-shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:2px}
+  .wc-shot{min-width:0}
+  .wc-shot-k{color:#9db9d4;font-size:13px;margin-bottom:4px}
+  .wc-shot-img{display:block;width:100%;aspect-ratio:16/9;padding:0;border:1px solid rgba(42,195,252,.3);border-radius:4px;overflow:hidden;background:#020a14;cursor:zoom-in;transition:border-color .15s,box-shadow .15s}
+  .wc-shot-img:hover{border-color:#7fe3ff;box-shadow:0 0 18px rgba(42,195,252,.22)}
+  .wc-shot-img:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .wc-shot-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .wc-info{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(42,195,252,.18)}
+  .wc-k-main{display:flex;align-items:center;gap:6px;color:#8fe6ff;font-size:15px;font-weight:700;margin:0 0 6px}
+  .wc-k-main::before{content:"";width:3px;height:14px;border-radius:1px;background:#2ac3fc}
+  .wc-k-main + .wc-recog{margin-bottom:10px}
+  .wc-recog{display:flex;flex-wrap:wrap;gap:4px 24px;color:#cfe3f7;font-size:14px;line-height:1.75}
+  .wc-recog b{color:#fff;font-weight:600}
+  .wc-analysis{padding:8px 12px;border:1px dashed rgba(64,160,255,.28);border-radius:4px;background:rgba(4,16,32,.55);color:#c9e0f5;font-size:14px;line-height:1.78;text-align:justify}
+  .wc-analysis p{margin:0}
+  .wc-analysis p + p{margin-top:4px}
+  .wc-analysis b{color:#e6f5ff;font-weight:600}
+  .wc-foot{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 20px;border-top:1px solid rgba(42,195,252,.2);background:rgba(5,18,34,.72);font-size:13px;color:#9db9d4}
+  .wc-foot-ctrl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .wc-pg-btn{appearance:none;border:1px solid rgba(64,160,255,.34);background:rgba(42,195,252,.07);color:#bfe4ff;font-family:inherit;font-size:13px;line-height:1.3;padding:3px 10px;border-radius:3px;cursor:pointer;transition:.15s}
+  .wc-pg-btn:hover:not(:disabled){background:rgba(42,195,252,.22);border-color:#7fe3ff;color:#fff}
+  .wc-pg-btn:disabled{opacity:.35;cursor:not-allowed}
+  .wc-pg-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .wc-pg-cur{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 6px;border:1px solid rgba(42,195,252,.55);border-radius:3px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+  .wc-foot-size select{color-scheme:dark;border:1px solid rgba(64,160,255,.34);background:rgba(4,18,36,.92);color:#d7ecff;font-family:inherit;font-size:13px;padding:2px 4px;border-radius:3px;margin-left:4px}
+  .wc-zoom{position:fixed;inset:0;z-index:1700;display:none;align-items:center;justify-content:center;padding:26px;background:rgba(2,6,14,.9);backdrop-filter:blur(6px)}
+  .wc-zoom.show{display:flex}
+  .wc-zoom img{display:block;max-width:94vw;max-height:84vh;border:1px solid rgba(42,195,252,.4);border-radius:6px;box-shadow:0 20px 70px rgba(0,0,0,.7);background:#020a14}
+  .wc-zoom-x{position:absolute;right:22px;top:18px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(140,200,255,.5);background:rgba(8,24,44,.85);color:#bfe6ff;font-size:16px;cursor:pointer;font-family:inherit}
+  .wc-zoom-x:hover{background:var(--accent-blue);color:#031624;border-color:#fff}
+  .wc-zoom-cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#bfe4ff;font-size:14px;letter-spacing:.03em;text-shadow:0 2px 8px #000}
 </style>
 </head>
 <body>
@@ -1255,7 +1402,7 @@
     </div>
     <!-- AI智能监测 · 三路合并宫格（全宽） -->
     <div class="grid-cell" data-push="b" style="grid-column:1/-1">
-      <div class="cell-header"><div class="cell-header-bg"></div><div class="cell-title cell-title-link" onclick="openBiAi()" title="查看 AI 处置的研判明细"><img class="cell-title-icon" src="img/title_icon.png" alt="">AI智能监测</div><div style="display:flex;align-items:center;gap:0.3rem"><button class="btn-sync-monitor" onclick="openSyncMonitor()" title="同屏监测">▣ 同屏监测</button><button class="btn-ai-review" onclick="openReportModal()" title="AI复盘">⚡ AI复盘</button></div></div>
+      <div class="cell-header"><div class="cell-header-bg"></div><div class="cell-title cell-title-link" onclick="openBiAi()" title="查看 AI 处置的研判明细"><img class="cell-title-icon" src="img/title_icon.png" alt="">AI智能监测</div><div style="display:flex;align-items:center;gap:0.3rem"><button class="btn-sync-monitor" onclick="openSyncMonitor()" title="同屏监测">▣ 同屏监测</button><button class="btn-ai-review" onclick="openBiDash()" title="AI复盘 · 打开监督复盘总览">⚡ AI复盘</button></div></div>
       <div class="monitor-panels">
         <!-- 监控点1 -->
         <div class="monitor-panel" id="realtime-card-bl">
@@ -1610,6 +1757,26 @@
             </div>
           </div>
           <div class="alert-toolbar-field">
+            <label class="alert-toolbar-label">风险:</label>
+            <select id="alert-filter-risk" onchange="handleAlertQuery()" title="按点位当前风险等级筛选（五档分色）">
+              <option value="">全部风险</option>
+              <option value="重大">重大</option>
+              <option value="较大">较大</option>
+              <option value="一般">一般</option>
+              <option value="较低">较低</option>
+              <option value="低">低</option>
+            </select>
+          </div>
+          <div class="alert-toolbar-field">
+            <label class="alert-toolbar-label">设备分类:</label>
+            <select id="alert-filter-type" onchange="handleAlertQuery()">
+              <option value="">全部</option>
+              <option value="AI视觉大模型">AI视觉大模型</option>
+              <option value="AI数重底座" title="AI数智重庆底座（简称）">AI数重底座</option>
+              <option value="视频监控">视频监控</option>
+            </select>
+          </div>
+          <div class="alert-toolbar-field">
             <label class="alert-toolbar-label">研判情况:</label>
             <select id="alert-filter-judge" onchange="handleAlertQuery()">
               <option value="">全部</option>
@@ -1630,8 +1797,8 @@
           <div class="alert-table-wrapper" id="alert-table-wrapper">
             <table class="alert-table" id="alert-table">
               <colgroup>
-                <col width="50"><col width="90"><col width="158"><col width="158"><col width="80">
-                <col width="218"><col width="118"><col width="135" id="alert-col-time-w"><col width="90">
+                <col width="50"><col width="90"><col width="158"><col width="158"><col width="86" id="alert-col-risk-w"><col width="80">
+                <col width="218"><col width="118"><col width="135" id="alert-col-time-w"><col width="112" id="alert-col-status-w">
                 <col width="88" id="alert-col-result-w"><col width="124" id="alert-col-bname-w"><col width="85" id="alert-col-duration-w"><col width="63"><col width="80" id="alert-col-handle-w"><col width="63">
               </colgroup>
               <thead>
@@ -1640,11 +1807,12 @@
                   <th>乡镇街道</th>
                   <th>设备编号</th>
                   <th>设备名称</th>
+                  <th class="text-center" id="alert-col-risk">风险<button type="button" class="th-sort" data-sort="risk" onclick="toggleAlertSort('risk',event)" title="按风险等级排序：首次点击紧急在前（重大→低→未评估），再点反向，第三次取消" aria-label="风险排序"><span class="ar up">↑</span><span class="ar dn">↓</span></button></th>
                   <th class="text-center">设备分类</th>
                   <th>地址</th>
                   <th>权属</th>
                   <th class="text-center" id="alert-col-time">预警时间</th>
-                  <th class="text-center" id="alert-col-status">预警状态</th>
+                  <th class="text-center" id="alert-col-status"><span id="alert-col-status-label">预警状态</span><button type="button" class="th-sort" data-sort="status" onclick="toggleAlertSort('status',event)" title="按状态排序：预警列表 告警→预警→暂未预警；设备列表 离线→在线→暂未预警；第三次取消" aria-label="状态排序"><span class="ar up">↑</span><span class="ar dn">↓</span></button></th>
                   <th class="text-center" id="alert-col-result">研判结果</th>
                   <th id="alert-col-bname">建筑名称</th>
                   <th class="text-center" id="alert-col-duration">占道时长</th>
@@ -1680,6 +1848,55 @@
       </div>
     </div>
   </div>
+  <!-- ===== v3.85 预警情况弹窗（AI视觉大模型 / AI数重底座 设备分类可点击） ===== -->
+  <div class="wc-overlay" id="warnCaseOverlay" aria-hidden="true" onclick="closeWarnCase(event)">
+    <div class="wc-modal" role="dialog" aria-modal="true" aria-labelledby="wcTitle">
+      <div class="wc-head">
+        <div class="wc-title-row">
+          <h3 class="wc-title" id="wcTitle">预警情况</h3>
+          <button class="wc-close" id="wcClose" type="button" aria-label="关闭预警情况" title="关闭（ESC）" onclick="closeWarnCase()">✕</button>
+        </div>
+        <div class="wc-point-row">
+          <span class="wc-point-k">点位名称</span>
+          <span class="wc-point-name" id="wcPointName">—</span>
+          <span class="wc-occ" id="wcOcc">未占道</span>
+          <span class="wc-sep" aria-hidden="true"></span>
+          <span class="wc-type-k">设备分类</span>
+          <span class="wc-type-v" id="wcTypeName">—</span>
+        </div>
+        <button class="wc-video" id="wcVideo" type="button" title="点击放大实时视频" onclick="event.stopPropagation();zoomWarnMedia('live')">
+          <img id="wcVideoImg" alt="实时视频画面">
+          <span class="wc-live-badge"><i></i>实时视频</span>
+          <span class="wc-video-ts" id="wcVideoTs"></span>
+          <span class="wc-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="wc-video-tip">点击放大</span>
+        </button>
+      </div>
+      <div class="wc-tabs" role="tablist" aria-label="预警情况分类">
+        <button class="wc-tab active" id="wcTabToday" type="button" role="tab" aria-selected="true" onclick="switchWarnCaseTab('today')">今日智能预警</button>
+        <button class="wc-tab" id="wcTabHistory" type="button" role="tab" aria-selected="false" onclick="switchWarnCaseTab('history')">历史智能预警</button>
+      </div>
+      <div class="wc-hfilter" id="wcHFilter" style="display:none">
+        <span class="wc-hf-label">时间</span>
+        <button type="button" class="wc-chip" data-range="7" onclick="setWarnCaseRange('7')">近7天</button>
+        <button type="button" class="wc-chip" data-range="30" onclick="setWarnCaseRange('30')">近30天</button>
+        <button type="button" class="wc-chip" data-range="90" onclick="setWarnCaseRange('90')">近90天</button>
+        <span class="wc-hf-sep" aria-hidden="true"></span>
+        <input type="date" id="wcDateS" class="wc-date" aria-label="开始日期" max="2026-12-21" onchange="onWarnCaseDateChange()">
+        <span class="wc-hf-tilde">~</span>
+        <input type="date" id="wcDateE" class="wc-date" aria-label="结束日期" max="2026-12-21" onchange="onWarnCaseDateChange()">
+        <span class="wc-hf-note" id="wcDateNote"></span>
+      </div>
+      <div class="wc-body" id="wcBody"></div>
+      <div class="wc-foot" id="wcFoot"></div>
+    </div>
+  </div>
+  <div class="wc-zoom" id="warnCaseZoom" role="dialog" aria-modal="true" aria-label="查看大图" onclick="closeWarnZoom(event)">
+    <button class="wc-zoom-x" type="button" aria-label="关闭大图" onclick="closeWarnZoom()">✕</button>
+    <img id="wcZoomImg" alt="">
+    <div class="wc-zoom-cap" id="wcZoomCap"></div>
+  </div>
+
   <!-- 研判率/转派率 趋势弹窗（三级） -->
   <div class="rate-trend-overlay" id="rate-trend-overlay" onclick="closeRateTrend(event)">
     <div class="rate-trend-modal" onclick="event.stopPropagation()">
@@ -3282,29 +3499,31 @@
   /* ===== 告警列表弹窗 ===== */
   // 设备列表数据（12条，状态：在线/离线）
   var _alertDeviceData=[
-    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'01202612080001',evtCode:'01202611290002',devName:'大溪沟正街消防通道摄像头',devType:'视频监控',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'online',duration:'87min',video:'查看',handle:'待派单',judge:'2次',btype:'超高层住宅建筑',bname:'大溪沟正街12号高层住宅'},
-    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'01202612080002',evtCode:'01202611300001',devName:'学田湾正街消防通道摄像头',devType:'视频监控',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'offline',duration:'192min',video:'查看',handle:'待派单',judge:'5次',btype:'超高层住宅建筑',bname:'学田湾正街65号高层住宅'},
-    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'01202612080003',evtCode:'01202611300004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'offline',duration:'167min',video:'查看',handle:'已交办',judge:'3次',btype:'超高层公共建筑',bname:'民权路商圈综合体'},
-    {street:'菜园坝街道',devCode:'50010300700100004',evtCode:'01202611270001',devName:'火车站北广场消防通道摄像头',devType:'视频监控',addr:'菜园坝火车站北广场通道',belong:'交巡警菜园坝大队',time:'2026-07-27 09:12:08',status:'online',duration:'45min',video:'查看',handle:'待接单',judge:'1次',btype:'超高层公共建筑',bname:'菜园坝火车站北广场'},
-    {street:'两路口街道',devCode:'50010300400100005',evtCode:'01202611230002',devName:'急救中心通道摄像头',devType:'视频监控',addr:'两路口急救中心消防通道',belong:'交巡警两路口大队',time:'2026-07-27 10:25:40',status:'offline',duration:'52min',video:'查看',handle:'已交办',judge:'2次',btype:'超高层公共建筑',bname:'两路口急救中心'},
-    {street:'朝天门街道',devCode:'50010301000100006',devName:'批发市场消防通道摄像头',devType:'视频监控',addr:'朝天门批发市场消防通道',belong:'街道',time:'2026-07-27 11:03:22',status:'online',duration:'38min',video:'查看',handle:'待派单',judge:'1次',btype:'超高层公共建筑',bname:'朝天门批发市场'},
-    {street:'南纪门街道',devCode:'50010300800100007',evtCode:'01202611280002',devName:'十八梯消防通道摄像头',devType:'视频监控',addr:'南纪门十八梯消防通道',belong:'街道',time:'2026-07-27 12:18:55',status:'online',duration:'28min',video:'查看',handle:'已处置',judge:'0次',btype:'超高层住宅建筑',bname:'十八梯高层住宅'},
-    {street:'大坪街道',devCode:'50010301200100008',devName:'大坪正街消防通道摄像头',devType:'视频监控',addr:'大坪正街消防通道高层住宅区',belong:'---',time:'2026-07-27 08:45:30',status:'offline',duration:'215min',video:'查看',handle:'已交办',judge:'8次',btype:'超高层住宅建筑',bname:'大坪正街高层住宅区'},
-    {street:'石油路街道',devCode:'50010301400100009',evtCode:'01202611280001',devName:'时代天街消防通道摄像头',devType:'视频监控',addr:'石油路龙湖时代天街通道',belong:'街道',time:'2026-07-27 09:33:10',status:'offline',duration:'58min',video:'查看',handle:'待接单',judge:'2次',btype:'超高层公共建筑',bname:'龙湖时代天街'},
-    {street:'化龙桥街道',devCode:'50010301300100010',devName:'嘉陵天地消防通道摄像头',devType:'视频监控',addr:'化龙桥嘉陵天地消防车道',belong:'---',time:'2026-07-27 10:55:00',status:'online',duration:'33min',video:'查看',handle:'待派单',judge:'1次',btype:'超高层公共建筑',bname:'嘉陵天地综合体'},
-    {street:'七星岗街道',devCode:'50010300100100011',devName:'通远门消防通道摄像头',devType:'视频监控',addr:'七星岗通远门消防车道',belong:'街道',time:'2026-07-27 14:22:18',status:'online',duration:'22min',video:'查看',handle:'已处置',judge:'0次',btype:'超高层住宅建筑',bname:'通远门高层住宅'},
-    {street:'大溪沟街道',devCode:'50010301100100012',devName:'人民路消防通道摄像头',devType:'视频监控',addr:'大溪沟人民路消防通道',belong:'街道',time:'2026-07-27 15:08:45',status:'offline',duration:'61min',video:'查看',handle:'待派单',judge:'3次',btype:'超高层住宅建筑',bname:'人民路高层住宅'}
+    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'01202612080001',evtCode:'01202611290002',devName:'大溪沟正街消防通道摄像头',devType:'AI视觉大模型',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'online',duration:'87min',video:'查看',handle:'待派单',judge:'2次',btype:'超高层住宅建筑',bname:'大溪沟正街12号高层住宅',risk:'重大'},
+    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'01202612080002',evtCode:'01202611300001',devName:'学田湾正街消防通道摄像头',devType:'AI数重底座',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'offline',duration:'192min',video:'查看',handle:'待派单',judge:'5次',btype:'超高层住宅建筑',bname:'学田湾正街65号高层住宅',risk:'较大'},
+    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'01202612080003',evtCode:'01202611300004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'offline',duration:'167min',video:'查看',handle:'已交办',judge:'3次',btype:'超高层公共建筑',bname:'民权路商圈综合体',risk:'重大'},
+    {street:'菜园坝街道',devCode:'50010300700100004',evtCode:'01202611270001',devName:'火车站北广场消防通道摄像头',devType:'视频监控',addr:'菜园坝火车站北广场通道',belong:'交巡警菜园坝大队',time:'2026-07-27 09:12:08',status:'online',duration:'45min',video:'查看',handle:'待接单',judge:'1次',btype:'超高层公共建筑',bname:'菜园坝火车站北广场',risk:'较大'},
+    {street:'两路口街道',devCode:'50010300400100005',evtCode:'01202611230002',devName:'急救中心通道摄像头',devType:'AI数重底座',addr:'两路口急救中心消防通道',belong:'交巡警两路口大队',time:'2026-07-27 10:25:40',status:'offline',duration:'52min',video:'查看',handle:'已交办',judge:'2次',btype:'超高层公共建筑',bname:'两路口急救中心',risk:'一般'},
+    {street:'朝天门街道',devCode:'50010301000100006',devName:'批发市场消防通道摄像头',devType:'视频监控',addr:'朝天门批发市场消防通道',belong:'街道',time:'2026-07-27 11:03:22',status:'online',duration:'38min',video:'查看',handle:'待派单',judge:'1次',btype:'超高层公共建筑',bname:'朝天门批发市场',risk:'较低'},
+    {street:'南纪门街道',devCode:'50010300800100007',evtCode:'01202611280002',devName:'十八梯消防通道摄像头',devType:'AI视觉大模型',addr:'南纪门十八梯消防通道',belong:'街道',time:'2026-07-27 12:18:55',status:'online',duration:'28min',video:'查看',handle:'已处置',judge:'0次',btype:'超高层住宅建筑',bname:'十八梯高层住宅',risk:'低'},
+    {street:'大坪街道',devCode:'50010301200100008',devName:'大坪正街消防通道摄像头',devType:'视频监控',addr:'大坪正街消防通道高层住宅区',belong:'---',time:'2026-07-27 08:45:30',status:'offline',duration:'215min',video:'查看',handle:'已交办',judge:'8次',btype:'超高层住宅建筑',bname:'大坪正街高层住宅区',risk:'低'},
+    {street:'石油路街道',devCode:'50010301400100009',evtCode:'01202611280001',devName:'时代天街消防通道摄像头',devType:'AI数重底座',addr:'石油路龙湖时代天街通道',belong:'街道',time:'2026-07-27 09:33:10',status:'offline',duration:'58min',video:'查看',handle:'待接单',judge:'2次',btype:'超高层公共建筑',bname:'龙湖时代天街',risk:'较大'},
+    {street:'化龙桥街道',devCode:'50010301300100010',devName:'嘉陵天地消防通道摄像头',devType:'视频监控',addr:'化龙桥嘉陵天地消防车道',belong:'---',time:'2026-07-27 10:55:00',status:'online',duration:'33min',video:'查看',handle:'待派单',judge:'1次',btype:'超高层公共建筑',bname:'嘉陵天地综合体',risk:''},
+    {street:'七星岗街道',devCode:'50010300100100011',devName:'通远门消防通道摄像头',devType:'AI视觉大模型',addr:'七星岗通远门消防车道',belong:'街道',time:'2026-07-27 14:22:18',status:'online',duration:'22min',video:'查看',handle:'已处置',judge:'0次',btype:'超高层住宅建筑',bname:'通远门高层住宅',risk:''},
+    {street:'大溪沟街道',devCode:'50010301100100012',devName:'人民路消防通道摄像头',devType:'视频监控',addr:'大溪沟人民路消防通道',belong:'街道',time:'2026-07-27 15:08:45',status:'offline',duration:'61min',video:'查看',handle:'待派单',judge:'3次',btype:'超高层住宅建筑',bname:'人民路高层住宅',risk:''}
   ];
   // 预警列表数据（3条，与页面整体数据一致）
   var _alertWarnData=[
-    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'01202612080001',evtCode:'01202611290002',devName:'大溪沟正街消防通道摄像头',devType:'视频监控',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'alarm',duration:'192min',video:'查看',handle:'已通知挪车',judge:'2次'},
-    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'01202612080002',evtCode:'01202611300001',devName:'学田湾正街消防通道摄像头',devType:'视频监控',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'warning',duration:'87min',video:'查看',handle:'已交办',judge:'5次'},
-    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'01202612080003',evtCode:'01202611300004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'alarm',duration:'167min',video:'查看',handle:'待派单',judge:'3次'}
+    {street:'大溪沟街道',devCode:'50010301100100001',evtCodePending:'01202612080001',evtCode:'01202611290002',devName:'大溪沟正街消防通道摄像头',devType:'AI视觉大模型',addr:'大溪沟正街12号1F消防通道',belong:'街道',time:'2026-07-27 08:00:15',status:'alarm',duration:'192min',video:'查看',handle:'已通知挪车',judge:'2次',risk:'重大'},
+    {street:'上清寺街道',devCode:'50010300500100002',evtCodePending:'01202612080002',evtCode:'01202611300001',devName:'学田湾正街消防通道摄像头',devType:'AI数重底座',addr:'学田湾正街65号1F消防通道',belong:'交巡警上清寺大队',time:'2026-07-27 07:05:30',status:'warning',duration:'87min',video:'查看',handle:'已交办',judge:'5次',risk:'较大'},
+    {street:'解放碑街道',devCode:'50010300300100003',evtCodePending:'01202612080003',evtCode:'01202611300004',devName:'民权路消防通道摄像头',devType:'视频监控',addr:'解放碑民权路商圈消防车道',belong:'街道',time:'2026-07-27 06:40:12',status:'alarm',duration:'167min',video:'查看',handle:'待派单',judge:'3次',risk:'重大'}
   ];
   // 获取当前标签页对应的原始数据源
   function _getAlertSource(){return _alertActiveTab==='device'?_alertDeviceData:_alertWarnData;}
   var _alertFilteredData=_getAlertSource().slice();
   var _alertPage=1,_alertPageSize=20,_alertActiveTab='alert';
+  /* v3.85：列头三态排序（默认 → 紧急/异常在前 → 反向 → 取消），两个 TAB 各自独立 */
+  var _alertSort={alert:{key:'',dir:0},device:{key:'',dir:0}};
 
   function openAlertList(type){
     var overlay=document.getElementById('alert-list-overlay');
@@ -3405,19 +3624,71 @@
     var warnStatus=document.getElementById('alert-filter-warn').value;
     var keyword=(document.getElementById('alert-filter-keyword').value||'').toLowerCase();
     var judgeFilter=document.getElementById('alert-filter-judge').value;
-    _alertFilteredData=_getAlertSource().filter(function(r){
+    var riskFilter=(document.getElementById('alert-filter-risk')||{}).value||'';
+    var typeFilter=(document.getElementById('alert-filter-type')||{}).value||'';
+    var list=_getAlertSource().filter(function(r){
       if(street&&r.street!==street)return false;
       if(buildings.length>0&&buildings.indexOf(r.btype)===-1)return false;
       if(statuses.length>0&&statuses.indexOf(r.status)===-1)return false;
       if(_alertActiveTab==='alert'&&warnStatus&&r.status!==warnStatus)return false;
+      if(riskFilter&&r.risk!==riskFilter)return false;
+      if(typeFilter&&r.devType!==typeFilter)return false;
       if(keyword&&r.devCode.toLowerCase().indexOf(keyword)===-1&&r.devName.toLowerCase().indexOf(keyword)===-1&&r.addr.toLowerCase().indexOf(keyword)===-1)return false;
       var judged=!!(_dispatchDoneCodes[r.devCode]||_silenceRecords[r.devCode]);
       if(judgeFilter==='pending'&&judged)return false;
       if(judgeFilter==='done'&&!judged)return false;
       return true;
     });
+    _alertFilteredData=_applyAlertSort(list);
     _alertPage=1;
     renderAlertTable();
+  }
+  /* ---- v3.85：风险 / 状态排序（稳定排序，默认保持原始顺序） ---- */
+  function _alertRiskRank(risk){
+    var idx=['重大','较大','一般','较低','低'].indexOf(risk);
+    return idx<0?5:idx;
+  }
+  function _alertStatusRank(r){
+    if(r.status==='cleared')return 2;
+    if(_alertActiveTab==='device')return r.status==='offline'?0:(r.status==='online'?1:3);
+    return r.status==='alarm'?0:(r.status==='warning'?1:3);
+  }
+  function _applyAlertSort(list){
+    var st=_alertSort[_alertActiveTab];
+    if(!st||!st.key||!st.dir)return list;
+    var wrapped=list.map(function(r,i){return {r:r,i:i};});
+    var miss=st.key==='risk'?5:3;
+    wrapped.sort(function(a,b){
+      var ra=st.key==='risk'?_alertRiskRank(a.r.risk):_alertStatusRank(a.r);
+      var rb=st.key==='risk'?_alertRiskRank(b.r.risk):_alertStatusRank(b.r);
+      if(ra!==rb){
+        var ma=ra===miss,mb=rb===miss;
+        if(ma!==mb)return ma?1:-1;   /* 未评估 / 未知状态始终排最后，不随升降序翻到顶部 */
+        return st.dir===1?(ra-rb):(rb-ra);
+      }
+      return a.i-b.i;
+    });
+    return wrapped.map(function(o){return o.r;});
+  }
+  function toggleAlertSort(key,ev){
+    if(ev){if(ev.stopPropagation)ev.stopPropagation();}
+    var st=_alertSort[_alertActiveTab];
+    if(st.key!==key){st.key=key;st.dir=1;}
+    else{st.dir=st.dir===1?2:(st.dir===2?0:1);if(!st.dir)st.key='';}
+    handleAlertQuery();
+  }
+  function _updateAlertSortUI(){
+    var st=_alertSort[_alertActiveTab]||{key:'',dir:0};
+    var btns=document.querySelectorAll('#alert-table .th-sort');
+    btns.forEach(function(btn){
+      var k=btn.getAttribute('data-sort'), on=(st.key===k&&st.dir);
+      btn.classList.toggle('sort-desc', on&&st.dir===1);
+      btn.classList.toggle('sort-asc', on&&st.dir===2);
+      btn.setAttribute('aria-pressed', on?'true':'false');
+    });
+    var thR=document.getElementById('alert-col-risk'), thS=document.getElementById('alert-col-status');
+    if(thR)thR.setAttribute('aria-sort', st.key==='risk'?(st.dir===1?'descending':(st.dir===2?'ascending':'none')):'none');
+    if(thS)thS.setAttribute('aria-sort', st.key==='status'?(st.dir===1?'descending':(st.dir===2?'ascending':'none')):'none');
   }
   function handleAlertReset(){
     document.getElementById('alert-filter-street').value='';
@@ -3436,6 +3707,9 @@
     document.getElementById('alert-filter-keyword').value='';
     document.getElementById('alert-filter-judge').value='';
     document.getElementById('alert-filter-warn').value='';
+    var riskSel=document.getElementById('alert-filter-risk');if(riskSel)riskSel.value='';
+    var typeSel=document.getElementById('alert-filter-type');if(typeSel)typeSel.value='';
+    _alertSort[_alertActiveTab]={key:'',dir:0};
     _alertFilteredData=_getAlertSource().slice();
     _alertPage=1;
     renderAlertTable();
@@ -3453,6 +3727,21 @@
     _alertPage=1;
     renderAlertTable();
   }
+  function _alertRiskCell(risk){
+    if(!risk) return '<span class="alert-risk none" title="该点位本期未纳入分色预警评估">—</span>';
+    var cls={'重大':'major','较大':'larger','一般':'normal','较低':'lower','低':'low'}[risk]||'none';
+    return '<span class="alert-risk '+cls+'" title="点位当前风险等级：'+risk+'风险（每日 23:59:59 快照）">'+risk+'</span>';
+  }
+  function _alertTypeCell(r){
+    var t=r.devType||'';
+    if(t==='AI视觉大模型'||t==='AI数重底座'){
+      var tip='点击查看「预警情况」'+(t==='AI数重底座'?'（AI数智重庆底座）':'');
+      return '<span class="alert-type-link" role="button" tabindex="0" data-dev="'+r.devCode+'" title="'+tip+'"'
+        +' onclick="openWarnCase(\''+r.devCode+'\',this)"'
+        +' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openWarnCase(\''+r.devCode+'\',this);}">'+t+'</span>';
+    }
+    return '<span class="alert-type-text">'+t+'</span>';
+  }
   function renderAlertTable(){
     var total=_alertFilteredData.length;
     var totalPages=Math.ceil(total/_alertPageSize)||1;
@@ -3461,8 +3750,12 @@
     var pageData=_alertFilteredData.slice(start,start+_alertPageSize);
     // 动态第9列表头：设备列表「设备状态」，预警列表「预警状态」
     var isDevice=_alertActiveTab==='device';
-    var colStatus=document.getElementById('alert-col-status');
+    // 横向滚动：列宽之和超过弹窗宽度时出现横向滚动条（预警 16 列 / 设备 13 列）
+    var tblEl=document.getElementById('alert-table');
+    if(tblEl) tblEl.style.minWidth=isDevice?'':'108rem';
+    var colStatus=document.getElementById('alert-col-status-label');
     if(colStatus)colStatus.textContent=isDevice?'设备状态':'预警状态';
+    _updateAlertSortUI();
     // 设备列表 TAB 下需隐藏的列（预警时间/占道时长/处置）
     // 注意：table-layout:fixed + colgroup 下 th display:none 会破坏列宽分配，
     // 必须保留 th 在布局流中，仅用 width=0 + padding=0 + overflow hidden 收起。
@@ -3514,7 +3807,8 @@
         '<td>'+r.street+'</td>'+
         '<td>'+r.devCode+'</td>'+
         '<td title="'+r.devName+'">'+_truncate(r.devName,8)+'</td>'+
-        '<td class="text-center">'+r.devType+'</td>'+
+        '<td class="text-center">'+_alertRiskCell(r.risk)+'</td>'+
+        '<td class="text-center">'+_alertTypeCell(r)+'</td>'+
         '<td>'+r.addr+'</td>'+
         '<td title="'+r.belong+'">'+r.belong+'</td>'+
         (isDevice?'<td></td>':'<td class="text-center">'+r.time+'</td>')+
@@ -4142,6 +4436,10 @@
   // ESC 键关闭弹窗
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
+      var wcZoom=document.getElementById('warnCaseZoom');
+      if(wcZoom&&wcZoom.classList.contains('show')){closeWarnZoom();return;}
+      var wcOverlay=document.getElementById('warnCaseOverlay');
+      if(wcOverlay&&wcOverlay.classList.contains('show')){closeWarnCase();return;}
       var biOverlay=document.getElementById('bi-overlay');
       if(biOverlay&&biOverlay.classList.contains('show')){closeBiPanel();return;}
       var rateOverlay=document.getElementById('rate-trend-overlay');
@@ -4168,6 +4466,283 @@
     }
   });
 
+
+  /* ===================== v3.85 预警情况弹窗（AI视觉大模型 / AI数重底座） ===================== */
+  var WC_TODAY='2026-12-22', WC_TODAY_NOW='14:32:10', WC_HIS_END='2026-12-21';
+  var WC_TYPE_FULL={'AI数重底座':'AI数智重庆底座（简称：AI数重底座）','AI视觉大模型':'AI视觉大模型'};
+  var WC_IMGS=['img/占道A-0903.jpg','img/占道A-0918.jpg','img/占道A-1000.jpg','img/占道A-1030.jpg','img/占道A-1045.jpg','img/占道A-1045-a.jpg','img/占道B01.jpg','img/占道B02.jpg','img/占道22.jpg'];
+  var WC_VEHICLES=[
+    {vtype:'白色SUV',plate:'渝A·8K2Q1',owner:'张*',phone:'138****5621',pc:0.93},
+    {vtype:'白色小轿车',plate:'渝B·7Q902',owner:'李*',phone:'139****3308',pc:0.91},
+    {vtype:'灰色商务车',plate:'渝D·T9L45',owner:'王*',phone:'186****7742',pc:0.88},
+    {vtype:'黑色轿车',plate:'',owner:'',phone:'',pc:0},
+    {vtype:'白色面包车',plate:'渝A·3M5X6',owner:'陈*',phone:'135****0917',pc:0.90},
+    {vtype:'蓝色小型货车',plate:'',owner:'',phone:'',pc:0}
+  ];
+  var WC_STATUS_META={
+    '待处置':{cls:'wait',act:''},
+    '处置中':{cls:'proc',act:'processing'},
+    '已转派':{cls:'disp',act:'dispatch'},
+    '已办结':{cls:'done',act:'done'},
+    '已误报':{cls:'false',act:'false'}
+  };
+  var WC_ACT_STATUS={processing:'处置中',dispatch:'已转派',done:'已办结','false':'已误报'};
+  var _wc=null,_wcTopZ=1500;
+
+  function _wcHash(str){var h=2166136261;str=String(str);for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=(h*16777619)>>>0;}return h>>>0;}
+  function _wcPad2(n){return n<10?'0'+n:''+n;}
+  function _wcAddDays(dateStr,n){var p=dateStr.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+_wcPad2(d.getMonth()+1)+'-'+_wcPad2(d.getDate());}
+  function _wcAddMinutes(dtStr,min){var p=dtStr.split(/[- :]/);var d=new Date(+p[0],+p[1]-1,+p[2],+p[3],+p[4],+p[5]);d.setMinutes(d.getMinutes()+min);return d.getFullYear()+'-'+_wcPad2(d.getMonth()+1)+'-'+_wcPad2(d.getDate())+' '+_wcPad2(d.getHours())+':'+_wcPad2(d.getMinutes())+':'+_wcPad2(d.getSeconds());}
+  function _wcFindRow(dev){
+    var all=_alertDeviceData.concat(_alertWarnData);
+    for(var i=0;i<all.length;i++){if(all[i].devCode===dev)return all[i];}
+    return null;
+  }
+  function _wcMakeEvent(row,kind,i,dateStr,timeStr,seed){
+    var h=_wcHash(row.devCode+'|'+kind+'|'+i+'|'+seed);
+    var v=WC_VEHICLES[h%WC_VEHICLES.length];
+    var recog=v.pc>0&&((h>>>3)%10!==0);
+    var dur=kind==='today'?(18+h%28):(25+h%110);
+    var start=dateStr+' '+timeStr;
+    var end=_wcAddMinutes(start,dur);
+    var occConf=(0.86+((h>>>5)%13)/100).toFixed(2);
+    var plateConf=recog?(v.pc+((h>>>9)%4)/100).toFixed(2):'0.00';
+    if(recog&&parseFloat(plateConf)>0.99)plateConf='0.98';
+    var id=row.devCode.slice(-6)+'-'+kind+'-'+i;
+    var stToday=['已转派','待处置','处置中','已办结'];
+    var stHistory=['已办结','已转派','已误报','已办结','已办结','已转派','已办结','已误报'];
+    return {
+      id:id,date:dateStr,start:start,end:end,dur:dur,kind:'告警',
+      status:kind==='today'?stToday[i%stToday.length]:stHistory[i%stHistory.length],
+      vtype:v.vtype,recog:recog,plate:recog?v.plate:'未识别',owner:recog?v.owner:'暂无',phone:recog?v.phone:'暂无',
+      occConf:occConf,plateConf:plateConf,
+      imgA:WC_IMGS[(h>>>4)%WC_IMGS.length],
+      imgB:WC_IMGS[((h>>>4)+2+((h>>>7)%3))%WC_IMGS.length]
+    };
+  }
+  function _wcBuildData(row){
+    var seed=_wcHash(row.devCode), data={today:[],history:[]};
+    var tt=['07:48:12','09:31:40','11:16:25','13:42:18'];
+    for(var i=0;i<4;i++)data.today.push(_wcMakeEvent(row,'today',i,WC_TODAY,tt[i],seed));
+    var offs=[3,7,12,18,26,38,52,74], ht=['08:26:14','10:05:37','12:48:02','15:19:46','16:42:09','09:12:51','13:27:33','17:05:28'];
+    for(var j=0;j<offs.length;j++)data.history.push(_wcMakeEvent(row,'history',j,_wcAddDays(WC_TODAY,-offs[j]),ht[j],seed));
+    return data;
+  }
+  function _wcOcc(row){
+    var wr=null;
+    for(var i=0;i<_alertWarnData.length;i++){if(_alertWarnData[i].devCode===row.devCode){wr=_alertWarnData[i];break;}}
+    if(wr&&(wr.status==='alarm'||wr.status==='warning'))return '占道中';
+    if(row.status==='cleared'||(wr&&wr.status==='cleared'))return '未占道';
+    return (_wcHash(row.devCode)%3===0)?'占道中':'未占道';
+  }
+  function openWarnCase(dev,trigger){
+    var row=_wcFindRow(dev);
+    if(!row)return;
+    _wc={dev:dev,row:row,data:_wcBuildData(row),tab:'today',pages:{today:1,history:1},pageSize:5,
+         range:{type:'30',s:_wcAddDays(WC_TODAY,-30),e:WC_HIS_END},open:{},status:{},
+         liveImg:WC_IMGS[_wcHash(row.devCode+'|live')%WC_IMGS.length],
+         trigger:trigger||document.activeElement};
+    var first=_wc.data.today[0];
+    if(first)_wc.open[first.id]=true;
+    var ov=document.getElementById('warnCaseOverlay');
+    if(!ov)return;
+    ov.style.zIndex=String(++_wcTopZ);
+    var az=document.getElementById('warnCaseZoom');
+    if(az)az.style.zIndex=String(_wcTopZ+200);
+    var pn=document.getElementById('wcPointName');pn.textContent=row.addr||row.devName||'—';pn.title=row.addr||'';
+    var occ=document.getElementById('wcOcc');var oc=_wcOcc(row);occ.textContent=oc;occ.classList.toggle('on',oc==='占道中');
+    var tn=document.getElementById('wcTypeName');tn.textContent=row.devType||'—';tn.title=WC_TYPE_FULL[row.devType]||row.devType||'';
+    var vi=document.getElementById('wcVideoImg');vi.src=_wc.liveImg;vi.alt='实时视频画面 · '+(row.addr||'');
+    var vts=document.getElementById('wcVideoTs');vts.textContent=WC_TODAY+' '+WC_TODAY_NOW;
+    document.getElementById('wcDateS').value=_wc.range.s;
+    document.getElementById('wcDateE').value=_wc.range.e;
+    ov.classList.add('show');ov.setAttribute('aria-hidden','false');
+    renderWarnCase();
+    setTimeout(function(){var cb=document.getElementById('wcClose');if(cb)try{cb.focus();}catch(err){}},30);
+  }
+  function closeWarnCase(e){
+    var ov=document.getElementById('warnCaseOverlay');
+    if(!ov||!ov.classList.contains('show'))return;
+    if(e&&e.target!==ov)return;
+    ov.classList.remove('show');ov.setAttribute('aria-hidden','true');
+    var z=document.getElementById('warnCaseZoom');if(z)z.classList.remove('show');
+    var trig=_wc&&_wc.trigger;
+    _wc=null;
+    if(trig&&trig.focus){try{trig.focus();}catch(err){}}
+  }
+  function switchWarnCaseTab(tab){
+    if(!_wc||_wc.tab===tab)return;
+    _wc.tab=tab;
+    renderWarnCase();
+    var b=document.getElementById('wcBody');if(b)b.scrollTop=0;
+  }
+  function _wcList(){
+    if(_wc.tab==='today')return _wc.data.today;
+    var s=_wc.range.s,e=_wc.range.e;
+    return _wc.data.history.filter(function(ev){return ev.date>=s&&ev.date<=e;});
+  }
+  function _wcShotHtml(ev,img,cap,key){
+    return '<div class="wc-shot"><div class="wc-shot-k">'+cap+'</div>'
+      +'<button type="button" class="wc-shot-img" title="点击放大" onclick="event.stopPropagation();zoomWarnImg(\''+img+'\',\''+cap+' · '+ev.start+'\')">'
+      +'<img src="'+img+'" alt="'+cap+'"></button></div>';
+  }
+  function _wcEventHtml(ev,idx){
+    var isToday=_wc.tab==='today';
+    var open=!!_wc.open[ev.id];
+    var status=_wc.status[ev.id]||ev.status;
+    var meta=WC_STATUS_META[status]||{cls:'wait',act:''};
+    var acts='';
+    if(isToday){
+      var defs=[['processing','处置中'],['dispatch','转派'],['done','办结'],['false','误报']];
+      acts='<span class="wc-acts">'+defs.map(function(d){
+        return '<button type="button" class="wc-act'+(meta.act===d[0]?' on':'')+'" data-act="'+d[0]+'" onclick="warnCaseAction(\''+ev.id+'\',\''+d[0]+'\')">'+d[1]+'</button>';
+      }).join('')+'</span>';
+    }else{
+      acts='<span class="wc-readonly" title="历史记录只读，不参与当前处置">历史记录 · 只读</span>';
+    }
+    var judge='<b>判断依据：</b>'+ev.vtype+'的前轮及车身主体已明显越过左侧路沿，侵入“消防车道 禁止占用”黄色网格线内部，且车辆处于静止状态、无行驶或上下客迹象，构成违法占用消防车道行为。';
+    var scope='<b>监测范围：</b>画面中下部黄色网格线区域及向前延伸的中间沥青主车道（已排除：左侧商铺门前高台及路侧车位、右侧人行道及“五建河沙水泥”门口区域）；<b>车牌：</b>'+(ev.recog?ev.plate:'未识别')+'；<b>占道可信度：</b>'+ev.occConf+'，<b>车牌识别可信度：</b>'+ev.plateConf+'。';
+    return '<div class="wc-ev'+(open?' open':'')+'" data-wc-ev="'+ev.id+'">'
+      +'<button type="button" class="wc-ev-h" aria-expanded="'+(open?'true':'false')+'" onclick="toggleWarnCaseEvent(\''+ev.id+'\')">'
+        +'<span class="wc-ev-idx">'+idx+'、</span>'
+        +'<span class="wc-ev-time">'+ev.start+'</span>'
+        +'<span class="wc-ev-kind">【'+ev.kind+'】</span>'
+        +'<span class="wc-ev-caret" aria-hidden="true">▼</span>'
+      +'</button>'
+      +'<div class="wc-ev-body">'
+        +'<div class="wc-ev-status"><span class="wc-k">处置状态</span>'
+          +'<span class="wc-status-chip '+meta.cls+'">'+status+'</span>'+acts+'</div>'
+        +'<div class="wc-tl">'
+          +'<div class="wc-tl-col"><div class="wc-tl-k">开始占道时间</div><div class="wc-tl-v">'+ev.start+'</div></div>'
+          +'<div class="wc-tl-mid"><span class="wc-dur">'+ev.dur+'分钟</span></div>'
+          +'<div class="wc-tl-col right"><div class="wc-tl-k">持续占道时间（最后一帧）</div><div class="wc-tl-v">'+ev.end+'</div></div>'
+        +'</div>'
+        +'<div class="wc-shots">'+_wcShotHtml(ev,ev.imgA,'驶入截图','a')+_wcShotHtml(ev,ev.imgB,'持续占道截图','b')+'</div>'
+        +'<div class="wc-info">'
+          +'<div class="wc-k-main">识别情况：</div>'
+          +'<div class="wc-recog">'
+            +'<span>车牌号：<b>'+ev.plate+'</b></span>'
+            +'<span>车辆类型：<b>'+ev.vtype+'</b></span>'
+            +'<span>车主：<b>'+ev.owner+'</b></span>'
+            +'<span>联系方式：<b>'+ev.phone+'</b></span>'
+          +'</div>'
+          +'<div class="wc-k-main">占道分析：</div>'
+          +'<div class="wc-analysis"><p>'+judge+'</p><p>'+scope+'</p></div>'
+        +'</div>'
+      +'</div></div>';
+  }
+  function _wcFootHtml(total,page,pages){
+    var sizes=[5,10].map(function(n){return '<option value="'+n+'"'+(n===_wc.pageSize?' selected':'')+'>'+n+' 条</option>';}).join('');
+    return '<div class="wc-foot-total">共 '+total+' 条，第 '+page+' / '+pages+' 页</div>'
+      +'<div class="wc-foot-ctrl">'
+        +'<button type="button" class="wc-pg-btn" onclick="warnCasePage(\'first\')"'+(page<=1?' disabled':'')+'>首页</button>'
+        +'<button type="button" class="wc-pg-btn" onclick="warnCasePage(\'prev\')"'+(page<=1?' disabled':'')+'>上一页</button>'
+        +'<span class="wc-pg-cur" aria-current="page">'+page+'</span>'
+        +'<button type="button" class="wc-pg-btn" onclick="warnCasePage(\'next\')"'+(page>=pages?' disabled':'')+'>下一页</button>'
+        +'<button type="button" class="wc-pg-btn" onclick="warnCasePage(\'last\')"'+(page>=pages?' disabled':'')+'>尾页</button>'
+      +'</div>'
+      +'<div class="wc-foot-size">每页<select aria-label="每页条数" onchange="warnCasePageSize(this.value)">'+sizes+'</select></div>';
+  }
+  function renderWarnCase(){
+    if(!_wc)return;
+    var tab=_wc.tab;
+    var tT=document.getElementById('wcTabToday'),tH=document.getElementById('wcTabHistory');
+    if(tT){tT.classList.toggle('active',tab==='today');tT.setAttribute('aria-selected',tab==='today'?'true':'false');}
+    if(tH){tH.classList.toggle('active',tab==='history');tH.setAttribute('aria-selected',tab==='history'?'true':'false');}
+    var hf=document.getElementById('wcHFilter');
+    if(hf)hf.style.display=(tab==='history')?'':'none';
+    document.querySelectorAll('#wcHFilter .wc-chip').forEach(function(b){b.classList.toggle('on',String(_wc.range.type)===b.getAttribute('data-range'));});
+    var ds=document.getElementById('wcDateS'),de=document.getElementById('wcDateE');
+    if(ds&&ds.value!==_wc.range.s)ds.value=_wc.range.s;
+    if(de&&de.value!==_wc.range.e)de.value=_wc.range.e;
+    var list=_wcList(),total=list.length,size=_wc.pageSize;
+    var pages=Math.max(1,Math.ceil(total/size));
+    var page=Math.min(Math.max(1,_wc.pages[tab]||1),pages);
+    _wc.pages[tab]=page;
+    var slice=list.slice((page-1)*size,page*size);
+    var body=document.getElementById('wcBody');
+    if(body){
+      if(!slice.length)body.innerHTML='<div class="wc-empty">'+(tab==='history'?'所选时间范围内暂无历史智能预警':'今日暂无智能预警')+'</div>';
+      else body.innerHTML=slice.map(function(ev,i){return _wcEventHtml(ev,(page-1)*size+i+1);}).join('');
+    }
+    var foot=document.getElementById('wcFoot');
+    if(foot)foot.innerHTML=_wcFootHtml(total,page,pages);
+    var note=document.getElementById('wcDateNote');
+    if(note)note.textContent='当前 '+_wc.range.s+' ~ '+_wc.range.e+' · 共 '+total+' 条';
+  }
+  function toggleWarnCaseEvent(id){
+    if(!_wc)return;
+    var open=!_wc.open[id];
+    _wc.open[id]=open;
+    var el=document.querySelector('.wc-ev[data-wc-ev="'+id+'"]');
+    if(!el)return;
+    el.classList.toggle('open',open);
+    var btn=el.querySelector('.wc-ev-h');
+    if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
+  }
+  function warnCaseAction(evId,act){
+    if(!_wc||_wc.tab!=='today')return;
+    var status=WC_ACT_STATUS[act];
+    if(!status)return;
+    _wc.status[evId]=status;
+    var el=document.querySelector('.wc-ev[data-wc-ev="'+evId+'"]');
+    if(!el)return;
+    var chip=el.querySelector('.wc-status-chip');
+    if(chip){var m=WC_STATUS_META[status]||{cls:'wait'};chip.className='wc-status-chip '+m.cls;chip.textContent=status;}
+    el.querySelectorAll('.wc-act').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-act')===act);});
+  }
+  function setWarnCaseRange(days){
+    if(!_wc)return;
+    days=parseInt(days,10)||30;
+    _wc.range.type=String(days);
+    _wc.range.s=_wcAddDays(WC_TODAY,-days);
+    _wc.range.e=WC_HIS_END;
+    _wc.pages.history=1;
+    renderWarnCase();
+    var b=document.getElementById('wcBody');if(b)b.scrollTop=0;
+  }
+  function onWarnCaseDateChange(){
+    if(!_wc)return;
+    var s=document.getElementById('wcDateS').value,e=document.getElementById('wcDateE').value;
+    if(!s||!e)return;
+    if(s>e){var t=s;s=e;e=t;}
+    _wc.range.type='custom';_wc.range.s=s;_wc.range.e=e;_wc.pages.history=1;
+    renderWarnCase();
+    var b=document.getElementById('wcBody');if(b)b.scrollTop=0;
+  }
+  function warnCasePage(dir){
+    if(!_wc)return;
+    var list=_wcList(),pages=Math.max(1,Math.ceil(list.length/_wc.pageSize)),p=_wc.pages[_wc.tab]||1;
+    if(dir==='first')p=1;else if(dir==='prev')p=Math.max(1,p-1);else if(dir==='next')p=Math.min(pages,p+1);else if(dir==='last')p=pages;
+    _wc.pages[_wc.tab]=p;
+    renderWarnCase();
+    var b=document.getElementById('wcBody');if(b)b.scrollTop=0;
+  }
+  function warnCasePageSize(v){
+    if(!_wc)return;
+    var n=parseInt(v,10)||5;
+    _wc.pageSize=n;_wc.pages={today:1,history:1};
+    renderWarnCase();
+    var b=document.getElementById('wcBody');if(b)b.scrollTop=0;
+  }
+  function zoomWarnImg(src,cap){
+    var z=document.getElementById('warnCaseZoom');
+    if(!z)return;
+    var im=document.getElementById('wcZoomImg');if(im){im.src=src;im.alt=cap||'';}
+    var c=document.getElementById('wcZoomCap');if(c)c.textContent=cap||'';
+    z.classList.add('show');
+  }
+  function zoomWarnMedia(kind){
+    if(!_wc||kind!=='live')return;
+    zoomWarnImg(_wc.liveImg,'实时视频 · '+( _wc.row.addr||_wc.row.devName||'')+' · '+WC_TODAY+' '+WC_TODAY_NOW);
+  }
+  function closeWarnZoom(e){
+    var z=document.getElementById('warnCaseZoom');
+    if(!z||!z.classList.contains('show'))return;
+    if(e&&e.target!==z)return;
+    z.classList.remove('show');
+  }
+
   window.openAlertList=openAlertList;
   window.closeAlertList=closeAlertList;
   window.openBiPanel=openBiPanel;
@@ -4184,6 +4759,19 @@
   window.handleAlertReset=handleAlertReset;
   window.changeAlertPage=changeAlertPage;
   window.changeAlertPageSize=changeAlertPageSize;
+  window.toggleAlertSort=toggleAlertSort;
+  window.openWarnCase=openWarnCase;
+  window.closeWarnCase=closeWarnCase;
+  window.switchWarnCaseTab=switchWarnCaseTab;
+  window.toggleWarnCaseEvent=toggleWarnCaseEvent;
+  window.warnCaseAction=warnCaseAction;
+  window.setWarnCaseRange=setWarnCaseRange;
+  window.onWarnCaseDateChange=onWarnCaseDateChange;
+  window.warnCasePage=warnCasePage;
+  window.warnCasePageSize=warnCasePageSize;
+  window.zoomWarnImg=zoomWarnImg;
+  window.zoomWarnMedia=zoomWarnMedia;
+  window.closeWarnZoom=closeWarnZoom;
   window.toggleStatusDropdown=toggleStatusDropdown;
   window.handleStatusSelection=handleStatusSelection;
   window.openDispatchModal=openDispatchModal;
