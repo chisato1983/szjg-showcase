@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>研判处置情况分析 v2.36（研判处置 r2 切片）</title>
+<title>研判处置情况分析 v2.41（监督复盘 · 五档）</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   /* v2.8：滚动条复刻驾驶舱列表（4px 细条 + 青色半透明滑块） */
@@ -779,10 +779,745 @@
   @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .cards.reveal .kpi-card{animation:cardIn .34s ease both}
+
+/* ===== v2.38 监督复盘总览样式（五档分色） ===== */
+/* ================= v2.38 监督复盘总览（默认页 · 五档分色） ================= */
+.stage.legacy{display:none!important}
+.rv-stage{width:100%;min-width:1200px;height:100vh!important;min-height:760px!important;padding:clamp(10px,1vw,20px) clamp(14px,1.5vw,32px);display:flex;flex-direction:column;gap:clamp(8px,.9vh,14px);overflow:hidden}
+@media (max-height:860px){.rv-stage{min-height:0!important;height:100vh!important;padding-top:8px;padding-bottom:8px;gap:8px}}
+body.expanded .stage.rv-stage{height:100vh!important;min-height:760px!important}
+.rv-topbar{height:auto;min-height:0;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);position:relative;flex-shrink:0}
+.rv-topbar::after{content:"";position:absolute;left:0;bottom:-1px;width:clamp(160px,14vw,300px);height:3px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.rv-brand h1{margin:0;font-size:clamp(19px,1.34vw,27px);line-height:1.2;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#f0f9ff,#7fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rv-topmeta{display:flex;align-items:center;gap:clamp(10px,1.2vw,24px);flex-wrap:wrap;font-size:clamp(12px,.78vw,14px);color:var(--mut);white-space:nowrap;padding-bottom:1px}
+.rv-topmeta b{color:#eef8ff;font-weight:600;font-variant-numeric:tabular-nums}
+.rv-live{display:inline-flex;align-items:center;gap:7px}
+.rv-live i{width:7px;height:7px;border-radius:50%;background:#2ee6a6;box-shadow:0 0 8px rgba(46,230,166,.85);display:inline-block}
+.rv-mock{color:#9fe2ff;border:1px solid rgba(42,195,252,.36);background:rgba(42,195,252,.08);border-radius:3px;padding:1px 8px;font-size:12px;line-height:1.6;cursor:help}
+.rv-ver{border-bottom:1px dashed rgba(127,212,255,.55);cursor:help;padding-bottom:1px}
+
+.rv-sec{border:1px solid var(--line);border-radius:10px;background:rgba(9,26,48,.55);padding:clamp(8px,1.1vh,15px) clamp(12px,1.1vw,20px);display:flex;flex-direction:column;position:relative;overflow:hidden;min-height:0}
+.rv-sec::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(42,195,252,.055),transparent 26%)}
+.rv-sec-h{display:flex;align-items:center;gap:9px;flex-shrink:0;margin-bottom:clamp(6px,.9vh,10px);position:relative;z-index:1;min-height:22px}
+.rv-sec-no{width:22px;height:22px;border-radius:50%;border:1px solid rgba(42,195,252,.5);background:linear-gradient(135deg,rgba(42,195,252,.24),rgba(42,195,252,.06));color:#8fe6ff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:0}
+.rv-sec-title{margin:0;font-size:clamp(16px,.95vw,20px);font-weight:800;letter-spacing:1.2px;color:#e8f4ff}
+.rv-sec-note{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.rv-eval{flex:0 0 auto}
+.rv-eval-grid{display:grid;grid-template-columns:.94fr 1.16fr;gap:clamp(10px,1vw,16px);min-height:0}
+.rv-review{flex:1 1 auto;min-height:0}
+.rv-review-grid{display:grid;grid-template-columns:.84fr 1.16fr;gap:clamp(10px,1vw,16px);flex:1 1 auto;min-height:0}
+
+.rv-card{border:1px solid var(--line);border-radius:8px;background:linear-gradient(165deg,rgba(15,42,72,.7),rgba(7,20,36,.82));padding:clamp(8px,1.1vh,14px) clamp(12px,1.1vw,20px) clamp(8px,1.1vh,14px);display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;overflow:hidden}
+.rv-card::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,rgba(42,195,252,.9),rgba(42,195,252,.1) 60%,transparent)}
+.rv-card-h{display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:26px;position:relative;z-index:2}
+.rv-card-title{margin:0;font-size:clamp(14px,1vw,18px);font-weight:800;letter-spacing:.5px;color:#eaf5ff;white-space:nowrap}
+.rv-spacer{flex:1;min-width:4px}
+.rv-tag{font-size:12px;line-height:1.55;padding:1px 8px;border-radius:3px;border:1px solid rgba(42,195,252,.36);color:#9fe2ff;background:rgba(42,195,252,.075);white-space:nowrap;flex-shrink:0}
+.rv-tag.amber{border-color:rgba(255,176,32,.42);color:#ffd28a;background:rgba(255,176,32,.07)}
+
+/* 规则 ⓘ */
+.rv-rule-wrap{position:relative;display:inline-flex;flex:0 0 auto}
+.rv-info-btn{width:21px;height:21px;border-radius:50%;padding:0;cursor:pointer;border:1.5px solid rgba(118,214,255,.72);background:rgba(42,195,252,.12);color:#d7f3ff;font:800 13px/18px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(42,195,252,.22);transition:all .15s ease;flex-shrink:0}
+.rv-info-btn:hover{background:var(--cyan);color:#031624;border-color:#c9f0ff;box-shadow:0 0 14px rgba(42,195,252,.55)}
+.rv-info-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rv-rule-tip{position:absolute;top:calc(100% + 7px);left:-4px;z-index:30;background:#071a30;border:1px solid var(--line-hi);color:#d8f2ff;font-size:12px;padding:4px 9px;border-radius:3px;white-space:nowrap;opacity:0;visibility:hidden;transition:.15s;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.rv-rule-wrap:hover .rv-rule-tip,.rv-info-btn:focus-visible + .rv-rule-tip{opacity:1;visibility:visible}
+
+/* 卡1 五色环（含较低·蓝） */
+.rv-rings{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:clamp(2px,.6vh,8px) 0 0;align-items:center;flex:1;min-height:0}
+.rv-ring-item{display:flex;flex-direction:column;align-items:center;min-width:0}
+.rv-ring{position:relative;width:clamp(72px,10vh,116px);height:clamp(72px,10vh,116px);border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--c);background:radial-gradient(circle at 50% 32%,var(--deep) 0%,rgba(8,20,36,.96) 68%,#050e1b 100%);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 0 20px var(--glow),0 0 40px rgba(0,0,0,.5);transition:transform .18s ease,box-shadow .18s ease}
+.rv-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(255,255,255,.13);border-top-color:rgba(255,255,255,.36);transform:rotate(-25deg);opacity:.8}
+.rv-ring::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid var(--c);opacity:.16}
+.rv-ring-item:hover .rv-ring{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 0 30px var(--glow),0 0 52px rgba(0,0,0,.55)}
+.rv-lvl{position:relative;z-index:1;font-size:clamp(15px,2.1vh,22px);font-weight:800;letter-spacing:.1em;color:#fff;text-shadow:0 0 12px var(--glow)}
+.rv-ring-item .rv-count{margin-top:clamp(4px,.8vh,10px);font-size:clamp(24px,3.6vh,38px);font-weight:800;line-height:1.08;color:var(--c);font-variant-numeric:tabular-nums;text-shadow:0 0 16px var(--glow)}
+.rv-pct{margin-top:2px;font-size:clamp(12px,.78vw,13px);color:var(--mut);line-height:1.45;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rv-ring-item.major{--c:#ff4a4a;--glow:rgba(255,74,74,.42);--deep:rgba(122,16,16,.55)}
+.rv-ring-item.larger{--c:#ffa53d;--glow:rgba(255,165,61,.36);--deep:rgba(120,62,10,.55)}
+.rv-ring-item.normal{--c:#ffd666;--glow:rgba(255,214,102,.3);--deep:rgba(112,88,12,.5)}
+.rv-ring-item.low{--c:#33e6b0;--glow:rgba(51,230,176,.3);--deep:rgba(10,94,74,.5)}
+.rv-ring-item.lower{--c:#4a9eff;--glow:rgba(74,158,255,.34);--deep:rgba(10,46,100,.55)}
+.rv-up{color:#ff8d8d}.rv-dn{color:#5fe0b8}.rv-flat{color:var(--dim)}
+
+/* 卡2 升降指数 */
+.rv-idx-h{flex-wrap:wrap;row-gap:2px}
+.rv-idx-sub{font-size:12px;color:var(--dim);font-weight:400;white-space:nowrap}
+.rv-idx-chip{font-size:12px;color:#cfe4f8;border:1px solid var(--line);background:rgba(6,22,40,.66);padding:1px 9px;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rv-idx-chip b{color:#f2f9ff;font-size:14.5px;font-weight:800;margin:0 1px}
+.rv-legend{display:flex;align-items:center;gap:clamp(8px,.8vw,14px);flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:2px;flex-shrink:0}
+.rv-lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rv-lg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.rv-idx-chart{position:relative;flex:none;height:clamp(150px,23.5vh,236px);min-height:0;margin-top:0;display:flex;align-items:center}
+.rv-idx-chart svg{display:block;width:100%;height:100%;max-height:100%;overflow:visible}
+.rv-idx-col{cursor:pointer;outline:none}
+.rv-idx-col .hit{fill:transparent;transition:fill .12s}
+.rv-idx-col:hover .hit,.rv-idx-col.on .hit,.rv-idx-col:focus-visible .hit{fill:rgba(42,195,252,.1)}
+.rv-idx-col .seg{transition:opacity .12s;opacity:.86}
+.rv-idx-col:hover .seg,.rv-idx-col.on .seg{opacity:.95}
+.rv-idx-col text{fill:#7f9fbe;font-size:11.5px;font-family:inherit}
+.rv-idx-col.cur text{fill:#e8f6ff;font-weight:700}
+.rv-idx-col:hover text,.rv-idx-col.on text,.rv-idx-col:focus-visible text{fill:#dff2ff}
+.rv-idx-tip{position:absolute;top:2px;left:0;z-index:9;min-width:236px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease;padding:8px 11px 7px;border:1px solid rgba(42,195,252,.5);border-radius:4px;background:linear-gradient(170deg,rgba(10,36,62,.98),rgba(5,20,36,.98));box-shadow:0 12px 34px rgba(0,0,0,.62),0 0 24px rgba(42,195,252,.12);font-size:12px;color:#cfe4f8;font-variant-numeric:tabular-nums}
+.rv-idx-tip.on{opacity:1;visibility:visible}
+.rv-idx-tip .it-h{display:flex;justify-content:space-between;gap:14px;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid rgba(64,160,255,.22);font-size:12.5px}
+.rv-idx-tip .it-h b{color:#f0f8ff;font-weight:700}
+.rv-idx-tip .it-h span{color:var(--mut)}
+.rv-idx-tip .it-r{display:flex;align-items:center;gap:6px;line-height:1.85}
+.rv-idx-tip .it-r i{width:8px;height:8px;border-radius:1.5px;display:inline-block;flex:0 0 auto}
+.rv-idx-tip .it-r .nm{flex:0 0 30px;color:var(--mut)}
+.rv-idx-tip .it-r .ct{flex:0 0 20px;text-align:right;color:#f2f9ff;font-weight:700}
+.rv-idx-tip .it-r .pc{flex:1;text-align:right;color:var(--mut)}
+.rv-idx-tip .it-r .ch{flex:0 0 62px;text-align:right}
+.rv-idx-tip .it-f{display:flex;justify-content:space-between;gap:10px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(64,160,255,.18);font-size:11.5px;color:var(--mut)}
+.rv-idx-tip .it-f b{color:#e8f6ff;font-weight:700}
+
+/* 雷达 + 六维 */
+.rv-radar-host{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.rv-radar-host svg{display:block;width:100%;height:100%;max-height:100%}
+.rv-radar-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-size:12px;color:var(--dim);margin-top:1px;white-space:nowrap;flex-wrap:wrap}
+.rv-lg-dot{display:inline-block;width:10px;height:8px;border-radius:2px;background:rgba(42,195,252,.35);border:1px solid var(--cyan);vertical-align:1px;margin-right:3px}
+.rv-lg-dash{display:inline-block;width:14px;height:0;border-top:1px dashed rgba(156,184,212,.8);vertical-align:3px;margin-right:3px}
+.rv-axis text{fill:#cfe4f8;font-family:inherit;font-size:12px;transition:fill .15s}
+.rv-axis text.rv-av{fill:#8fe6ff;font-weight:800;font-size:13.5px}
+.rv-axis.on text{fill:#ffffff}
+.rv-axis.on text.rv-av{fill:#ffffff}
+.rv-axis.on line,.rv-axis line{transition:stroke .15s}
+.rv-vertex circle{transition:stroke-width .15s,r .15s}
+.rv-vertex.on circle{stroke:#ffffff;stroke-width:2}
+.rv-six-list{display:flex;flex-direction:column;flex:1;min-height:0;justify-content:space-evenly;margin-top:1px}
+.rv-six-row{display:grid;grid-template-columns:minmax(132px,auto) minmax(0,1fr) 118px minmax(78px,auto);align-items:center;gap:6px 12px;padding:clamp(3px,.55vh,7px) 8px;border-bottom:1px dashed rgba(64,160,255,.14);border-radius:4px;transition:background .15s,border-color .15s;min-height:0}
+.rv-six-row:last-child{border-bottom:none}
+.rv-six-row.on,.rv-six-row:hover{background:rgba(42,195,252,.08);border-bottom-color:rgba(42,195,252,.28)}
+.rv-six-name{display:flex;align-items:center;gap:5px;font-size:clamp(13px,.82vw,14.5px);color:#d4e8fb;white-space:nowrap;min-width:0}
+.rv-six-val{display:flex;align-items:baseline;justify-content:flex-end;gap:7px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
+.rv-six-cur{font-size:clamp(17px,2.35vh,27px);font-weight:800;color:#f4faff;line-height:1.12;letter-spacing:-.2px}
+.rv-six-cur small{font-size:12px;color:var(--mut);font-weight:500;margin-left:2px}
+.rv-six-prev{font-size:12px;text-align:right;color:var(--dim);white-space:nowrap}
+.rv-six-delta{text-align:right;font-size:clamp(13px,.82vw,14px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rv-six-delta.good{color:#5fe0b8}.rv-six-delta.bad{color:#ff8d8d}.rv-six-delta.flat{color:var(--dim)}
+.rv-six-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;flex-shrink:0;margin-top:1px;font-size:12px;color:var(--dim);line-height:1.5}
+.rv-six-foot b{font-weight:600}
+
+/* 六维/规则小图标复用 .info，并使其在圆点上更紧凑 */
+.rv-six-name .info,.rv-card-h .info{width:18px;height:18px;font-size:12px;line-height:16px}
+.rv-six-name .info{font-family:Georgia,serif;font-weight:700;font-style:normal}
+
+/* AI 复盘条 */
+.rv-ai{margin-top:clamp(7px,.9vh,11px);flex-shrink:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:clamp(8px,1vh,12px) clamp(12px,1vw,18px);border:1px solid rgba(42,195,252,.3);border-radius:8px;background:linear-gradient(90deg,rgba(13,42,72,.78),rgba(8,22,42,.72));cursor:pointer;position:relative;overflow:hidden;transition:.16s;min-height:72px}
+.rv-ai::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#7fe3ff,#2ac3fc,transparent)}
+.rv-ai:hover,.rv-ai:focus-visible{border-color:var(--cyan);background:linear-gradient(90deg,rgba(19,58,96,.9),rgba(8,24,46,.82));outline:none}
+.rv-ai:focus-visible{box-shadow:0 0 0 2px rgba(42,195,252,.32)}
+.rv-ai-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.5px;color:#04121f;background:linear-gradient(135deg,#8fe8ff,#2ac3fc);padding:4px 10px;border-radius:4px;white-space:nowrap;box-shadow:0 0 16px rgba(42,195,252,.22);flex-shrink:0}
+.rv-ai-badge svg{width:13px;height:13px;display:block}
+.rv-ai-body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.rv-ai-sent{font-size:clamp(13px,.98vw,16px);color:#e6f2ff;line-height:1.5;min-height:1.5em;font-weight:500}
+.rv-ai-tips{font-size:clamp(12px,.82vw,13px);color:var(--mut);line-height:1.5;display:flex;align-items:baseline;gap:7px;min-height:1.5em;flex-wrap:wrap}
+.rv-ai-tips-tag{color:#7fd8ff;border:1px solid rgba(42,195,252,.35);background:rgba(42,195,252,.08);padding:0 6px;border-radius:3px;font-size:12px;line-height:1.65;white-space:nowrap;flex-shrink:0}
+.rv-caret{display:inline-block;width:1.5px;height:1.05em;background:var(--cyan);vertical-align:-.16em;margin-left:2px;animation:rvBlink .9s step-end infinite}
+.rv-caret.done{display:none}
+@keyframes rvBlink{0%,100%{opacity:1}50%{opacity:0}}
+.rv-ai-go{display:inline-flex;align-items:center;gap:6px;color:#dff5ff;font-size:13px;font-weight:700;white-space:nowrap;padding:7px 14px;border:1px solid rgba(42,195,252,.5);border-radius:5px;background:rgba(42,195,252,.12);transition:.15s}
+.rv-ai:hover .rv-ai-go,.rv-ai:focus-visible .rv-ai-go{background:rgba(42,195,252,.26);border-color:#8be2ff;color:#fff}
+.rv-ai-go span{font-size:16px;line-height:1}
+.rv-footer{flex-shrink:0;font-size:12px;color:var(--dim);text-align:right;line-height:1.4}
+
+/* ===== 详细报告弹窗 ===== */
+.rv-modal{position:fixed;inset:0;z-index:12000;background:rgba(2,8,16,.74);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;visibility:hidden;transition:.18s}
+.rv-modal.on{opacity:1;visibility:visible}
+.rv-modal-box{width:min(1060px,94vw);max-height:90vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#0c2745 0%,#081c33 46%,#061322 100%);border:1px solid rgba(42,195,252,.36);border-radius:12px;box-shadow:0 30px 100px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.03) inset,0 0 80px rgba(42,195,252,.08);overflow:hidden;transform:translateY(10px);transition:.2s ease}
+.rv-modal.on .rv-modal-box{transform:none}
+.rv-modal-h{display:flex;align-items:flex-start;gap:16px;padding:14px 22px 12px;border-bottom:1px solid rgba(64,160,255,.22);background:linear-gradient(135deg,rgba(42,195,252,.12),rgba(8,26,48,.2));flex-shrink:0}
+.rv-modal-kicker{font-size:11px;letter-spacing:1.3px;color:#7fd8ff;margin-bottom:3px;font-weight:700}
+.rv-modal-h h3{margin:0;font-size:clamp(18px,1.5vw,24px);letter-spacing:.04em;color:#eaf6ff;font-weight:800}
+.rv-modal-meta{margin-left:auto;font-size:11.5px;color:var(--dim);text-align:right;line-height:1.65;white-space:nowrap;padding-top:3px}
+.rv-modal-close{width:30px;height:30px;border-radius:50%;border:1px solid rgba(140,200,255,.45);background:rgba(8,24,44,.85);color:#bfe6ff;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.rv-modal-close:hover{background:var(--cyan);color:#031624;border-color:#fff}
+.rv-modal-close:focus-visible,.rv-skip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rv-modal-b{padding:14px 22px 16px;overflow:auto;flex:1;min-height:0}
+.rv-stream{display:flex;flex-direction:column;gap:11px}
+.rv-stream-block{border:1px solid rgba(64,160,255,.18);border-radius:8px;background:linear-gradient(180deg,rgba(13,42,72,.5),rgba(7,22,40,.45));padding:11px 13px 12px;display:flex;gap:10px;animation:rvIn .3s ease both}
+@keyframes rvIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.rv-stream-av{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,#2ac3fc,#0b67c2);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;letter-spacing:-.3px;box-shadow:0 0 12px rgba(42,195,252,.24)}
+.rv-stream-main{flex:1;min-width:0}
+.rv-stream-t{font-size:13.5px;font-weight:700;color:#7fd8ff;padding-left:8px;border-left:3px solid #3ad8fc;margin-bottom:4px;line-height:1.4}
+.rv-stream-text{font-size:13px;color:#cfe3f6;line-height:1.82;min-height:1.82em;white-space:pre-wrap}
+.rv-stream-extra{margin-top:8px}
+.rv-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.rv-kpi{background:rgba(42,195,252,.05);border:1px solid rgba(42,195,252,.15);border-left:3px solid var(--cyan);border-radius:4px;padding:7px 10px}
+.rv-kpi.good{border-left-color:#2ee6a6}
+.rv-kpi.bad{border-left-color:#ff5b5b}
+.rv-kpi-num{font-size:clamp(20px,2.1vw,28px);font-weight:800;color:#e9f6ff;line-height:1.15;font-variant-numeric:tabular-nums}
+.rv-kpi-num small{font-size:11.5px;color:var(--mut);font-weight:500;margin-left:3px}
+.rv-kpi-label{font-size:11.5px;color:var(--mut);margin-top:2px}
+.rv-kpi-trend{font-size:11.5px;margin-top:1px;font-weight:600}
+.rv-good{color:#5fe0b8}.rv-bad{color:#ff8d8d}.rv-flat{color:var(--dim)}
+.rv-report-radar{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:18px;align-items:center;padding:8px 14px;background:rgba(6,20,36,.45);border:1px solid rgba(42,195,252,.12);border-radius:4px;margin-top:2px}
+.rv-report-radar-chart{height:330px;display:flex;align-items:center;justify-content:center;min-width:0}
+.rv-report-radar-chart svg{display:block;width:100%;height:100%}
+.rv-dim-list{display:flex;flex-direction:column;gap:0;min-width:0}
+.rv-dim{display:grid;grid-template-columns:minmax(0,1fr) 76px 94px 78px;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px dashed rgba(64,160,255,.14);font-size:13px;color:#cfe4f8}
+.rv-dim:last-child{border-bottom:none}
+.rv-dim.head{font-size:12px;color:var(--dim);padding:2px 6px 6px;border-bottom:1px solid rgba(64,160,255,.22)}
+.rv-dim .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-dim .dv{text-align:right;font-size:15px;font-weight:700;color:#f2f9ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-dim .dv small{font-size:12px;font-weight:500;color:var(--mut);margin-left:2px}
+.rv-dim .dp{text-align:right;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-dim .dd{text-align:right;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-dim .dd.good{color:#5fe0b8}.rv-dim .dd.bad{color:#ff8d8d}.rv-dim .dd.flat{color:var(--dim)}
+.rv-rec-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.rv-rec{border:1px solid rgba(42,195,252,.16);background:rgba(8,26,46,.5);border-radius:5px;padding:8px 10px}
+.rv-rec-tag{font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#0b2038;background:linear-gradient(135deg,#8fe8ff,#2ac3fc);padding:1px 6px;border-radius:2px;display:inline-block;margin-bottom:4px}
+.rv-rec-t{font-size:12.5px;font-weight:700;color:#e9f5ff;margin-bottom:2px}
+.rv-rec-b{font-size:11.5px;color:var(--mut);line-height:1.62}
+.rv-modal-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 22px 9px;border-top:1px solid rgba(64,160,255,.18);font-size:11.5px;color:var(--dim);flex-shrink:0;background:rgba(4,15,28,.55)}
+.rv-skip{border:1px solid rgba(64,160,255,.3);background:rgba(42,195,252,.08);color:#bfe4ff;font:12px inherit;padding:4px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.rv-skip:hover{border-color:var(--cyan);color:#fff}
+.rv-skip[disabled]{opacity:.35;cursor:default}
+
+/* ===== 评估规则说明弹层（沿用设计稿弹层样式） ===== */
+.rules-back{position:fixed;inset:0;z-index:13000;background:rgba(2,8,16,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;transition:.18s}
+.rules-back.on{opacity:1;visibility:visible}
+.rules-modal{width:min(1240px,96vw);padding:14px 24px 12px;max-height:92vh;overflow:auto;position:relative;background:linear-gradient(170deg,#0c2745 0%,#081b31 48%,#061424 100%);border:1px solid rgba(42,195,252,.34);border-radius:10px;box-shadow:0 34px 110px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) inset,0 0 80px rgba(42,195,252,.12);padding:20px 26px 16px;transform:translateY(10px);transition:.2s ease}
+.rules-back.on .rules-modal{transform:translateY(0)}
+.rules-modal::-webkit-scrollbar{width:6px}
+.rules-modal::-webkit-scrollbar-thumb{background:rgba(42,195,252,.32);border-radius:3px}
+.rm-head{position:relative;text-align:center;padding:2px 50px 12px;border-bottom:1px solid rgba(64,160,255,.2)}
+.rm-head h2{margin:0;font-size:22px;letter-spacing:.08em;font-weight:800;background:linear-gradient(180deg,#ffffff 0%,#8fdcff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rm-head p{margin:5px 0 0;font-size:13px;color:var(--mut)}
+.rm-close{position:absolute;right:-10px;top:-4px;width:30px;height:30px;border-radius:50%;cursor:pointer;border:1px solid rgba(140,200,255,.5);background:rgba(8,24,44,.85);color:#bfe6ff;font-size:15px;line-height:28px;text-align:center}
+.rm-close:hover{background:var(--cyan);color:#031624;border-color:#fff}
+.rule-sec{margin-top:12px}
+.rule-sec-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#dff2ff;margin:0 0 6px}
+.rule-sec-h .idx{font-size:11px;color:#0a1a2e;background:linear-gradient(135deg,#7fe3ff,#2ac3fc);border-radius:2px;padding:0 5px;font-weight:800}
+.rule-sec-h small{font-weight:400;color:var(--dim);font-size:12px;margin-left:4px}
+.rule-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rule-card{background:linear-gradient(170deg,rgba(13,44,74,.95),rgba(7,24,44,.95));border:1px solid rgba(64,160,255,.22);border-radius:5px;padding:8px 12px}
+.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tier-grid.five{grid-template-columns:repeat(5,1fr)}
+.tier{border:1px solid rgba(64,160,255,.22);border-radius:4px;background:rgba(6,22,40,.7);padding:7px 8px;text-align:center}
+.tier .t{font-size:13px;color:#cfe4f8}
+.tier .s{font-size:20px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+.tier .n{font-size:12px;color:var(--dim);margin-top:1px}
+.tier.t1{border-color:rgba(255,74,74,.55);background:linear-gradient(180deg,rgba(120,18,18,.35),rgba(20,8,12,.5))}.tier.t1 .s{color:#ff7676}
+.tier.t2{border-color:rgba(255,165,61,.55);background:linear-gradient(180deg,rgba(118,64,10,.33),rgba(20,14,8,.5))}.tier.t2 .s{color:#ffbd77}
+.tier.t3{border-color:rgba(255,214,102,.5);background:linear-gradient(180deg,rgba(103,82,10,.3),rgba(18,16,8,.5))}.tier.t3 .s{color:#ffe08f}
+.tier.t4{border-color:rgba(51,230,176,.5);background:linear-gradient(180deg,rgba(10,86,68,.32),rgba(8,18,16,.5))}.tier.t4 .s{color:#7df0cd}
+.tier.t-low{border-color:rgba(74,158,255,.55);background:linear-gradient(180deg,rgba(14,58,112,.35),rgba(8,16,30,.5))}.tier.t-low .s{color:#8dc4ff}
+.formula{margin-top:7px;padding:6px 10px;border:1px dashed rgba(42,195,252,.32);border-radius:3px;font-size:13px;color:#b9d9f2;line-height:1.7;background:rgba(6,20,36,.6)}
+.formula code{color:#9fe6ff;font-family:Consolas,Menlo,monospace;font-size:13px}
+.potential-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13px;color:#cfe4f8;line-height:1.7}
+.potential-list .pt{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed rgba(64,160,255,.16);padding:2px 0}
+.potential-list b{color:#ffd58c;white-space:nowrap;font-weight:700}
+.mutex-note{margin-top:6px;font-size:12px;color:var(--dim);line-height:1.65}
+.excl-list{font-size:13px;color:#cfe4f8;line-height:1.8}
+.excl-list span.k{display:inline-block;color:#ffd28a;border:1px solid rgba(255,176,32,.32);padding:0 5px;border-radius:2px;margin-right:4px}
+.flow-col{border:1px solid rgba(64,160,255,.22);border-radius:4px;padding:6px 9px;background:rgba(7,25,44,.7);font-size:13px;color:#cfe4f8;line-height:1.6}
+.flow-col .fh{font-weight:700;font-size:13px;margin-bottom:2px}
+.flow-col.hi{border-color:rgba(255,176,32,.42)}.flow-col.hi .fh{color:#ffd28a}
+.flow-col.low{border-color:rgba(51,230,176,.32)}.flow-col.low .fh{color:#8eefd2}
+.flow-col.lower{border-color:rgba(74,158,255,.42)}.flow-col.lower .fh{color:#8dc4ff}
+.arrowline{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);margin-top:5px;flex-wrap:wrap}
+.arrowline b{color:#dff2ff;font-weight:600}
+.rm-foot{margin-top:10px;padding-top:8px;border-top:1px solid rgba(64,160,255,.16);font-size:12px;color:var(--dim);line-height:1.7}
+.demo-strip{display:flex;gap:9px;flex-wrap:wrap;align-items:center;font-size:12px;color:#bfe0f7;margin-bottom:5px}
+.demo-strip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+
+/* 窄屏兜底：允许滚动 */
+@media (max-width:1320px){.rv-stage{min-width:1200px}.rv-six-prev{display:inline}}
+@media (max-height:780px){.rv-stage{height:auto!important;min-height:100vh!important;overflow:auto}.rv-review-grid{min-height:360px}.rv-idx-chart{min-height:170px}}
+@media (prefers-reduced-motion:reduce){.rv-ai:hover,.rv-ring{transition:none}.rv-caret{animation:none}.rv-stream-block{animation:none}}
+
+
+/* ================= v2.40 优化：token 字阶 / 间距 / 焦点 / 六维表头 / 规则 2×2 / 报告章节 ================= */
+/* 字号 token（≥1680 大屏） */
+@media (min-width:1680px){
+  .rv-brand h1{font-size:26px}
+  .rv-topmeta{font-size:14px}
+  .rv-sec-title{font-size:20px}
+  .rv-sec-note,.rv-tag,.rv-idx-sub,.rv-legend,.rv-radar-foot,.rv-six-prev,.rv-six-cur small,.rv-six-foot,.rv-footer,.rv-idx-chip{font-size:12px}
+  .rv-card-title{font-size:17px}
+  .rv-pct{font-size:13px}
+  .rv-lvl{font-size:22px}
+  .ringcount-off{}
+  .rv-ring-item .rv-count{font-size:38px}
+  .rv-idx-chip b{font-size:15px}
+  .rv-six-name{font-size:14px}
+  .rv-six-cur{font-size:27px}
+  .rv-six-delta{font-size:14px}
+  .rv-ai-sent{font-size:15px}
+  .rv-ai-tips{font-size:13px}
+  .rv-ai-go{font-size:13px}
+  .rv-stage{padding:20px 32px;gap:12px}
+  .rv-sec{padding:12px 20px}
+  .rv-card{padding:12px 20px}
+  .rv-ai{padding:12px 18px}
+  .rv-six-row{padding:6px 8px}
+}
+/* 字号 token（<1680 紧凑：1600 / 1366） */
+@media (max-width:1679px){
+  .rv-brand h1{font-size:22px}
+  .rv-topmeta{font-size:13px}
+  .rv-sec-title{font-size:18px}
+  .rv-sec-note,.rv-tag,.rv-idx-sub,.rv-legend,.rv-radar-foot,.rv-six-prev,.rv-six-cur small,.rv-six-foot,.rv-footer,.rv-idx-chip{font-size:12px}
+  .rv-card-title{font-size:16px}
+  .rv-pct{font-size:12px}
+  .rv-lvl{font-size:19px}
+  .rv-ring-item .rv-count{font-size:32px}
+  .rv-idx-chip b{font-size:14px}
+  .rv-six-name{font-size:13px}
+  .rv-six-cur{font-size:23px}
+  .rv-six-delta{font-size:13px}
+  .rv-ai-sent{font-size:14px}
+  .rv-ai-tips{font-size:13px}
+  .rv-stage{padding:16px 24px;gap:8px}
+  .rv-sec{padding:8px 16px}
+  .rv-card{padding:8px 16px}
+  .rv-ai{padding:8px 16px;min-height:72px}
+  .rv-six-row{padding:4px 8px}
+}
+/* 六维表头 & 头部图例 */
+.rv-six-legend{margin-left:2px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rv-six-legend b{font-weight:600}
+.rv-six-legend .g{color:#5fe0b8}.rv-six-legend .r{color:#ff8d8d}.rv-six-legend .m{color:var(--dim)}
+.rv-six-head{display:grid;grid-template-columns:minmax(132px,auto) minmax(0,1fr) 118px minmax(78px,auto);gap:6px 12px;align-items:center;padding:0 8px 5px;border-bottom:1px solid rgba(64,160,255,.22);font-size:12px;color:var(--dim);flex-shrink:0}
+.rv-six-head span:nth-child(n+2){text-align:right}
+.rv-six-foot{justify-content:flex-end}
+/* 雷达：主卡画布限高，随宽度放大；弹窗雷达 340 */
+.rv-radar-host svg{max-height:330px}
+.rv-report-radar-chart{height:320px}
+/* 焦点环 token：白描边 + 青色外环 */
+.rv-stage [tabindex="0"]:focus-visible,.rules-back [tabindex="0"]:focus-visible,.rv-modal [tabindex="0"]:focus-visible{
+  outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px rgba(42,195,252,.35)
+}
+.rv-six-name .info:focus-visible,.rv-card-h .info:focus-visible,.rv-info-btn:focus-visible{border-radius:50%}
+.rv-idx-col:focus-visible{outline:none}
+.rv-idx-col:focus-visible .hit{fill:rgba(42,195,252,.16);stroke:#fff;stroke-width:1.5}
+.rv-idx-col:focus-visible text{fill:#eaf6ff}
+.rv-vertex:focus-visible circle{stroke:#fff;stroke-width:2.4}
+/* 顶部状态点改中性 */
+.rv-live i{background:#7fa7cc;box-shadow:none}
+/* 指数图年份 */
+.rv-yr{fill:#5f83a8;font-family:inherit;font-size:10.5px;letter-spacing:.6px}
+/* 规则弹层 2×2 bento + 口径折叠 */
+.rules-modal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;row-gap:12px;align-content:start}
+.rules-modal>.rm-head{grid-column:1/-1}
+.rules-modal>.rule-grid2{display:contents}
+.rule-sec{margin-top:0;min-width:0}
+.rule-sec.sec-a{grid-column:1;grid-row:2}
+.rule-sec.sec-b{grid-column:2;grid-row:2}
+.rule-sec.sec-c{grid-column:1;grid-row:3}
+.rule-sec.sec-e{grid-column:2;grid-row:3}
+.rule-sec.sec-d{grid-column:1/-1;grid-row:4}
+.tier-grid.five{gap:5px}
+.tier-grid.five .tier{padding:7px 4px}
+.tier-grid.five .tier .t{font-size:12px;line-height:1.35}
+details.rm-foot{grid-column:1/-1;display:block;margin-top:0}
+details.rm-foot summary{cursor:pointer;list-style:none;color:#9fc0dc;font-size:12px;display:flex;align-items:center;gap:6px;user-select:none;padding:2px 0}
+details.rm-foot summary::-webkit-details-marker{display:none}
+details.rm-foot summary::before{content:"▸";color:#7fd4ff;font-size:11px}
+details.rm-foot[open] summary::before{content:"▾"}
+details.rm-foot summary:hover{color:#e6f6ff}
+details.rm-foot[open] summary{margin-bottom:6px}
+/* 报告弹窗章节锚点 */
+.rv-report-nav{display:flex;flex-wrap:wrap;gap:4px 6px;padding:8px 18px 0;flex-shrink:0;border-bottom:1px solid rgba(64,160,255,.16);background:rgba(6,20,38,.55)}
+.rv-report-nav button{appearance:none;border:1px solid transparent;background:transparent;color:#9fc0dc;font-size:12px;font-weight:600;font-family:inherit;line-height:1.2;padding:6px 10px;border-radius:4px 4px 0 0;cursor:pointer;transition:.15s}
+.rv-report-nav button:hover{color:#eaf6ff;background:rgba(42,195,252,.08)}
+.rv-report-nav button.on{color:#dff5ff;background:rgba(42,195,252,.12);border-color:rgba(42,195,252,.36);border-bottom-color:transparent}
+.rv-report-nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.rv-axis tspan.rv-av{fill:#8fe6ff;font-weight:800;font-size:13px}
+.rv-axis.on tspan.rv-av{fill:#fff}
+
+/* ================= v2.41 监督复盘（对齐 / 卡2复刻 / 字体 / 明细风险） ================= */
+/* 四卡竖向对齐：01 与 02 共用同一列轨 */
+.rv-eval-grid,.rv-review-grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.16fr)}
+/* 卡1：五档可点击下钻 */
+.rv-ring-item{cursor:pointer;outline:none;border-radius:8px;transition:transform .15s}
+.rv-ring-item:hover .rv-ring{transform:translateY(-2px)}
+.rv-ring-item:focus-visible{outline:2px solid #fff;outline-offset:4px;box-shadow:0 0 0 6px rgba(42,195,252,.3)}
+.rv-click-hint{font-size:13px;color:#8fe6ff;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.rv-click-hint::after{content:"›";font-size:15px;line-height:1}
+.rv-ring-item .rv-ring-go{font-size:12px;color:#8fe6ff;opacity:0;transition:opacity .15s;line-height:1.3}
+.rv-ring-item:hover .rv-ring-go,.rv-ring-item:focus-visible .rv-ring-go{opacity:1}
+/* 卡2：风险等级升降指数（按 firewatch 样式复刻） */
+.rv-idx-sub{font-size:13px}
+.rv-idx-hint{font-size:13px;color:var(--dim);white-space:nowrap}
+.rv-idx-legend{display:flex;align-items:center;gap:clamp(10px,1.4vw,26px);flex-wrap:wrap;margin:1px 0 1px;padding:0 2px;flex-shrink:0}
+.rv-idx-lg{appearance:none;background:none;border:1px solid transparent;padding:2px 7px;border-radius:4px;display:inline-flex;align-items:center;gap:7px;font-size:14px;line-height:1.5;color:#cfe4f8;cursor:pointer;font-family:inherit;font-weight:600;transition:.15s;white-space:nowrap}
+.rv-idx-lg i{width:16px;height:4px;border-radius:2px;display:inline-block;flex:0 0 auto}
+.rv-idx-lg:hover{background:rgba(42,195,252,.1)}
+.rv-idx-lg.is-off{color:#617589}
+.rv-idx-lg.is-off i{filter:grayscale(1);opacity:.4}
+.rv-idx-lg:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rv-idx-legend[disabled]{opacity:.6}
+.rv-idx-chart{position:relative;flex:0 0 auto;height:clamp(150px,17.5vh,198px);margin-top:0;display:flex;align-items:stretch}
+.rv-idx-chart svg{display:block;width:100%;height:100%;overflow:visible}
+.rv-idx-bg{fill:rgba(15,49,82,.28);transition:fill .12s}
+.rv-idx-bg.on{fill:rgba(16,86,155,.39)}
+.rv-idx-col{cursor:pointer;outline:none}
+.rv-idx-col .rv-idx-bar{fill:var(--bar);transition:fill .12s}
+.rv-idx-col:hover .rv-idx-bar,.rv-idx-col.on .rv-idx-bar{fill:var(--barA)}
+.rv-idx-col .rv-idx-label{fill:#8ea6ba;font-size:13px;font-family:inherit;font-weight:500}
+.rv-idx-col.on .rv-idx-label,.rv-idx-col:hover .rv-idx-label{fill:#ffffff;font-weight:700}
+.rv-idx-col:focus-visible .rv-idx-label{fill:#fff;font-weight:700}
+.rv-idx-col:focus-visible .rv-idx-band{stroke:#fff;stroke-width:1.5;fill:rgba(42,195,252,.1)}
+.rv-idx-band{fill:transparent;stroke:none}
+.rv-idx-ylab{fill:#8ea6ba;font-size:12.5px;font-family:inherit;font-weight:600}
+.rv-idx-yr{fill:#7d97b0;font-size:12.5px;font-family:inherit;letter-spacing:.6px}
+.rv-idx-line{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.rv-idx-pt{stroke-width:1.6;pointer-events:none}
+.rv-idx-empty{fill:#8ea6ba;font-size:14px;font-family:inherit}
+.rv-idx-tip{position:absolute;top:2px;left:0;z-index:9;min-width:236px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease;padding:8px 10px;border-radius:4px;background:rgba(9,39,73,.94);border:1px solid #245d86;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:14px;line-height:1.6;color:#e6f3ff}
+.rv-idx-tip.on{opacity:1;visibility:visible}
+.rv-idx-tip .it-h{display:flex;justify-content:space-between;gap:14px;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid rgba(64,160,255,.22);font-size:14px}
+.rv-idx-tip .it-h b{color:#f0f8ff;font-weight:700}
+.rv-idx-tip .it-h span{color:var(--mut)}
+.rv-idx-tip .it-r{display:flex;align-items:center;gap:7px;line-height:1.85}
+.rv-idx-tip .it-r i{width:9px;height:9px;border-radius:1.5px;display:inline-block;flex:0 0 auto}
+.rv-idx-tip .it-r .nm{flex:0 0 58px;color:#c5d4e2}
+.rv-idx-tip .it-r .ct{flex:0 0 22px;text-align:right;color:#fff;font-weight:700}
+.rv-idx-tip .it-r .ch{flex:0 0 66px;text-align:right;font-weight:600}
+/* 雷达：扁平化 + 字号提级 */
+.rv-radar-host{flex:0 0 auto;height:clamp(230px,29vh,318px);min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:visible;margin-top:2px}
+.rv-radar-host svg{display:block;width:100%;height:100%;max-height:100%}
+.rv-radar-foot{font-size:13px}
+.rv-axis text{font-size:15px;fill:#d7eafc}
+.rv-axis text.rv-av{font-size:16px}
+/* 字号提级：正文尽量 14px */
+.rv-sec-note{font-size:13px}
+.rv-tag{font-size:12px}
+.rv-pct{font-size:14px}
+.rv-six-head{font-size:13px}
+.rv-six-name{font-size:15px}
+.rv-six-prev{font-size:14px}
+.rv-six-cur small{font-size:14px}
+.rv-six-delta{font-size:16px}
+.rv-six-foot{font-size:13px}
+.rv-six-legend{font-size:13px}
+.rv-ai-badge{font-size:13px}
+.rv-ai-tips{font-size:14px}
+.rv-ai-tips-tag{font-size:13px}
+.rv-ai-go{font-size:14px}
+.rv-footer{font-size:12px}
+.rv-report-nav button{font-size:13px}
+.rv-modal-kicker{font-size:13px}
+.rv-modal-meta{font-size:13px}
+.rv-stream-t{font-size:15px}
+.rv-stream-text{font-size:14px}
+.rv-kpi-num small{font-size:13px}
+.rv-kpi-label{font-size:13px}
+.rv-kpi-trend{font-size:13px}
+.rv-dim{font-size:14px}
+.rv-dim.head{font-size:13px}
+.rv-dim .dv{font-size:15px}
+.rv-dim .dp{font-size:13px}
+.rv-dim .dd{font-size:14px}
+.rv-rec-tag{font-size:12px}
+.rv-rec-t{font-size:14px}
+.rv-rec-b{font-size:13px}
+.rv-modal-f{font-size:13px}
+.rv-skip{font-size:13px}
+.rm-head p{font-size:14px}
+.rule-sec-h{font-size:16px}
+.rule-sec-h small{font-size:13px}
+.rule-sec-h .idx{font-size:12px}
+.tier .t{font-size:14px}
+.tier .n{font-size:13px}
+.tier-grid.five .tier .t{font-size:13px}
+.formula,.excl-list,.potential-list,.flow-col{font-size:14px}
+.formula code{font-size:14px}
+.flow-col .fh{font-size:14px}
+.mutex-note{font-size:13px}
+details.rm-foot summary{font-size:13px}
+details.rm-foot .demo-strip{font-size:13px}
+.rv-idx-tip .it-h span{font-size:13px}
+@media (max-width:1679px){
+  .rv-axis text{font-size:14px}
+  .rv-axis text.rv-av{font-size:15px}
+  .rv-six-name{font-size:14px}
+  .rv-six-delta{font-size:15px}
+  .rv-six-prev{font-size:13px}
+  .rv-pct{font-size:13px}
+  .rv-idx-lg{font-size:13px}
+  .rv-idx-chart{height:clamp(146px,17.5vh,176px)}
+  .rv-radar-host{height:clamp(214px,28vh,280px)}
+}
+/* 明细：风险筛选 / 风险列 / 横向滚动 / 返回 */
+.pill.rk{font-weight:700;letter-spacing:.02em}
+.pill.rk-major{color:#ff8a8a;background:rgba(255,74,74,.15);border-color:rgba(255,74,74,.5)}
+.pill.rk-larger{color:#ffc58a;background:rgba(255,165,61,.14);border-color:rgba(255,165,61,.5)}
+.pill.rk-normal{color:#ffe59a;background:rgba(255,214,102,.12);border-color:rgba(255,214,102,.48)}
+.pill.rk-lower{color:#8fc2ff;background:rgba(74,158,255,.15);border-color:rgba(74,158,255,.52)}
+.pill.rk-low{color:#7df0cd;background:rgba(51,230,176,.13);border-color:rgba(51,230,176,.48)}
+.ep-body{overflow:auto;-webkit-overflow-scrolling:touch}
+.ep-back{appearance:none;border:1px solid rgba(42,195,252,.45);background:rgba(42,195,252,.1);color:#bfe9ff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;padding:4px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.ep-back:hover{background:rgba(42,195,252,.24);color:#fff;border-color:#7fd8ff}
+.ep-back:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.filters select.risk-sel{color:#ffe1c2;border-color:rgba(255,176,32,.5)}
 </style>
 </head>
 <body>
-<div class="stage">
+<!-- ===== v2.38 监督复盘总览（默认页 · 五档分色） ===== -->
+<div class="stage rv-stage" id="rvStage">
+  <div class="rv-topbar">
+    <div class="rv-brand"><h1>消防通道保畅一件事 · 研判处置情况分析</h1></div>
+    <div class="rv-topmeta">
+      <span class="rv-live"><i></i>数据截止 <b>2026-11-30</b></span>
+      <span>同比 <b>2025 同窗（334 天）</b></span>
+      <span class="rv-ver" data-tip="统计口径版本 V1.3（五档分色版，2026-12-21）。各指标口径见对应 ⓘ 提示。">口径 <b>V1.3</b></span>
+      <span class="rv-mock" data-tip="MOCK 示例数据：非真实业务数据。">MOCK</span>
+    </div>
+  </div>
+
+  <section class="rv-sec rv-eval" aria-label="监督评价">
+    <div class="rv-sec-h">
+      <span class="rv-sec-no">01</span>
+      <h2 class="rv-sec-title">监督评价</h2>
+      <span class="rv-sec-note">风险分布与等级变化 · 每日 23:59:59 快照</span>
+    </div>
+    <div class="rv-eval-grid">
+      <article class="rv-card rv-warn" aria-label="消防通道保畅分色预警">
+        <div class="rv-card-h">
+          <h3 class="rv-card-title">消防通道保畅分色预警</h3>
+          <span class="rv-rule-wrap">
+            <button class="rv-info-btn" id="rvRulesBtn" type="button" aria-haspopup="dialog" aria-controls="rvRulesBack" aria-label="查看消防通道保畅分色预警评估规则说明图">i</button>
+            <span class="rv-rule-tip" aria-hidden="true">点击查看《分色预警评估规则》说明图</span>
+          </span>
+          <span class="rv-spacer"></span>
+          <span class="rv-click-hint">点击等级查看研判明细</span>
+        </div>
+        <div class="rv-rings" aria-label="消防通道保畅分色预警：重大 2、较大 3、一般 1、较低 1、低 2">
+          <div class="rv-ring-item major" role="button" tabindex="0" data-risk="重大" aria-label="重大风险 2 个点位，较上月 ↓33.3%；点击查看历史研判明细" title="重大风险：总分≥9 分（重点问题）；演示 2 个点位，较上月 3 个（↓33.3%）。点击查看该等级点位的历史研判明细">
+            <div class="rv-ring"><span class="rv-lvl">重大</span></div>
+            <div class="rv-count">2</div>
+            <div class="rv-pct">较上月 <span class="rv-dn">↓33.3%</span></div>
+            <span class="rv-ring-go">查看明细 ›</span>
+          </div>
+          <div class="rv-ring-item larger" role="button" tabindex="0" data-risk="较大" aria-label="较大风险 3 个点位，较上月 ↑50.0%；点击查看历史研判明细" title="较大风险：总分 7–8 分（重点问题）；演示 3 个点位，较上月 2 个（↑50.0%）。点击查看该等级点位的历史研判明细">
+            <div class="rv-ring"><span class="rv-lvl">较大</span></div>
+            <div class="rv-count">3</div>
+            <div class="rv-pct">较上月 <span class="rv-up">↑50.0%</span></div>
+            <span class="rv-ring-go">查看明细 ›</span>
+          </div>
+          <div class="rv-ring-item normal" role="button" tabindex="0" data-risk="一般" aria-label="一般风险 1 个点位，较上月 ↓50.0%；点击查看历史研判明细" title="一般风险：总分 5–6 分；演示 1 个点位，较上月 2 个（↓50.0%）。点击查看该等级点位的历史研判明细">
+            <div class="rv-ring"><span class="rv-lvl">一般</span></div>
+            <div class="rv-count">1</div>
+            <div class="rv-pct">较上月 <span class="rv-dn">↓50.0%</span></div>
+            <span class="rv-ring-go">查看明细 ›</span>
+          </div>
+          <div class="rv-ring-item lower" role="button" tabindex="0" data-risk="较低" aria-label="较低风险 1 个点位，与上月持平；点击查看历史研判明细" title="较低风险：总分 3–4 分；演示 1 个点位，较上月 1 个（持平）。点击查看该等级点位的历史研判明细">
+            <div class="rv-ring"><span class="rv-lvl">较低</span></div>
+            <div class="rv-count">1</div>
+            <div class="rv-pct">较上月 <span class="rv-flat">持平</span></div>
+            <span class="rv-ring-go">查看明细 ›</span>
+          </div>
+          <div class="rv-ring-item low" role="button" tabindex="0" data-risk="低" aria-label="低风险 2 个点位，较上月 ↑100.0%；点击查看历史研判明细" title="低风险：总分≤2 分；演示 2 个点位，较上月 1 个（↑100.0%）。点击查看该等级点位的历史研判明细">
+            <div class="rv-ring"><span class="rv-lvl">低</span></div>
+            <div class="rv-count">2</div>
+            <div class="rv-pct">较上月 <span class="rv-up">↑100.0%</span></div>
+            <span class="rv-ring-go">查看明细 ›</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="rv-card rv-idx" aria-label="风险等级升降指数">
+        <div class="rv-card-h rv-idx-h">
+          <h3 class="rv-card-title">风险等级升降指数</h3>
+          <span class="rv-idx-sub">近 12 个月 · 每月末 23:59:59 快照</span>
+          <span class="rv-spacer"></span>
+          <span class="rv-idx-hint">默认 重大 + 较大 · 点击等级筛选</span>
+        </div>
+        <div class="rv-idx-legend" id="rvIdxLegend" role="group" aria-label="按风险等级筛选（可多选）"></div>
+        <div class="rv-idx-chart" id="rvIdxChart"><div class="rv-idx-tip" id="rvIdxTip" role="status" aria-live="polite"></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="rv-sec rv-review" aria-label="复盘改进">
+    <div class="rv-sec-h">
+      <span class="rv-sec-no">02</span>
+      <h2 class="rv-sec-title">复盘改进</h2>
+      <span class="rv-sec-note">六维质效 · 同比去年同窗</span>
+    </div>
+    <div class="rv-review-grid">
+      <article class="rv-card rv-radar-card" aria-label="六维雷达">
+        <div class="rv-card-h">
+          <h3 class="rv-card-title">六维雷达</h3>
+          <span class="info" data-tip="以去年为 100 的改善指数，向外表示优于去年；<br>2026 雷达指数为 <b>MOCK·演示</b>，仅用于版式确认。" tabindex="0" aria-label="六维雷达口径">i</span>
+          <span class="rv-spacer"></span>
+        </div>
+        <div class="rv-radar-host" id="rvRadar"></div>
+        <div class="rv-radar-foot">
+          <span><i class="rv-lg-dot"></i>2026 改善指数&nbsp;&nbsp;<i class="rv-lg-dash"></i>2025 = 100 基准</span>
+          <span>外圈 130 · 虚线 100 · 向外优于去年</span>
+        </div>
+      </article>
+
+      <article class="rv-card rv-six-card" aria-label="六维质效数据">
+        <div class="rv-card-h">
+          <h3 class="rv-card-title">六维质效</h3>
+          <span class="rv-six-legend"><b class="g">绿色</b> 优于去年 · <b class="r">红色</b> 差于去年 · <b class="m">灰色</b> 持平</span>
+          <span class="rv-spacer"></span>
+          <span class="rv-tag">同比 2025 同窗</span>
+        </div>
+        <div class="rv-six-head" aria-hidden="true">
+          <span>指标</span><span>本期</span><span>去年</span><span>同比</span>
+        </div>
+        <div class="rv-six-list" id="rvSixList"></div>
+        <div class="rv-six-foot">
+          <span>数值由监测数据实时汇总 · pp＝百分点，%＝相对变化</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="rv-ai" id="rvAi" role="button" tabindex="0" aria-label="AI 复盘：查看详细报告">
+      <span class="rv-ai-badge">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5l1.5 4.1 4.1 1.5-4.1 1.5L8 12.7 6.5 8.6 2.4 7.1l4.1-1.5z"/><path d="M12.8 10.7l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg>
+        AI 复盘
+      </span>
+      <div class="rv-ai-body">
+        <div class="rv-ai-sent"><span id="rvAiLine"></span><span class="rv-caret" id="rvAiCaret"></span></div>
+        <div class="rv-ai-tips"><span class="rv-ai-tips-tag">建议关注</span><span id="rvAiTips"></span><span class="rv-caret" id="rvAiCaret2" style="display:none"></span></div>
+      </div>
+      <span class="rv-ai-go">查看详细报告 <span>›</span></span>
+    </div>
+  </section>
+
+  <div class="rv-footer">算法与口径见各 ⓘ 提示 · 数据为 MOCK 演示</div>
+</div>
+
+<!-- ================= 评估规则说明弹层（卡1 ⓘ） ================= -->
+<div class="rules-back" id="rvRulesBack" role="dialog" aria-modal="true" aria-labelledby="rvRulesTitle">
+  <div class="rules-modal">
+    <div class="rm-head">
+      <button class="rm-close" id="rvRulesClose" type="button" aria-label="关闭规则说明" title="关闭（ESC）">✕</button>
+      <h2 id="rvRulesTitle">消防通道保畅分色预警评估规则（试行）</h2>
+      <p>总分 = 主要因素 + 潜在风险点（上限 12）· 重点问题 = 重大 或 较大 · 五档分色说明</p>
+    </div>
+
+    <div class="rule-grid2">
+      <div class="rule-sec sec-a">
+        <h3 class="rule-sec-h"><span class="idx">01</span>主要因素 <small>近 7 天日均占道率 · 不可叠加 · 取最高档</small></h3>
+        <div class="rule-card">
+          <div class="tier-grid">
+            <div class="tier t1"><div class="t">档1 · ≥30%</div><div class="s">+9</div><div class="n">日均占道率</div></div>
+            <div class="tier t2"><div class="t">档2 · ≥25%</div><div class="s">+7</div><div class="n">日均占道率</div></div>
+            <div class="tier t3"><div class="t">档3 · ≥20%</div><div class="s">+5</div><div class="n">日均占道率</div></div>
+            <div class="tier t4"><div class="t">档4 · ≥15%</div><div class="s">+4</div><div class="n">日均占道率</div></div>
+          </div>
+          <div class="formula">未达档（&lt;15%）+0。<br>日均占道率 = <code>Σ(8:00–22:00 内占道分钟) ÷ Σ(有效监测分钟)</code>；监测 8:00–22:00（14h/天，22:00–次日 8:00 为盲区）。</div>
+        </div>
+      </div>
+
+      <div class="rule-sec sec-b">
+        <h3 class="rule-sec-h"><span class="idx">02</span>潜在风险点 <small>可叠加 · 互斥去重后上限 3 分</small></h3>
+        <div class="rule-card">
+          <div class="potential-list">
+            <div class="pt"><span>归属建筑当前五色风险＝<b style="color:#ff9a9a">重大</b></span><b>+2</b></div>
+            <div class="pt"><span>归属建筑当前五色风险＝<b style="color:#ffc08a">较大</b></span><b>+1</b></div>
+            <div class="pt"><span>归属建筑为三无建筑</span><b>+1</b></div>
+            <div class="pt"><span>归属建筑近 1 年曾发生火情（去重）</span><b>+1</b></div>
+            <div class="pt" style="grid-column:1 / -1"><span>通道周边 100 米范围内近 1 年发生过火情（去重；不含归属建筑自身）</span><b>+1</b></div>
+          </div>
+          <div class="mutex-note">互斥：五色“重大 +2”与“较大 +1”二者互斥；三无 +1 与五色 +1/+2 互斥；建筑火情与周边火情互斥，同一火情只计一次。<br>所有非排除点位均可叠加；多栋建筑归属同一通道取最高等级、不逐栋累加。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-sec sec-c">
+      <h3 class="rule-sec-h"><span class="idx">03</span>风险分级标准 <small>总分 = 主分 + 次分（上限 12）</small></h3>
+      <div class="rule-card">
+        <div class="tier-grid five">
+          <div class="tier t1"><div class="t">重大风险 · 重点问题</div><div class="s">≥9</div><div class="n">红</div></div>
+          <div class="tier t2"><div class="t">较大风险 · 重点问题</div><div class="s">7–8</div><div class="n">橙</div></div>
+          <div class="tier t3"><div class="t">一般风险</div><div class="s">5–6</div><div class="n">黄</div></div>
+          <div class="tier t-low"><div class="t">较低风险</div><div class="s">3–4</div><div class="n">蓝</div></div>
+          <div class="tier t4"><div class="t">低风险</div><div class="s">≤2</div><div class="n">绿</div></div>
+        </div>
+        <div class="formula">重点问题 = <b style="color:#ff9a9a">重大（≥9）</b> 或 <b style="color:#ffc08a">较大（7–8）</b>，即总分 ≥7；档4（≥15%）进重点唯一路径：+4 主分 ＋2 五色重大 ＋1 火情 = 7 较大。</div>
+      </div>
+    </div>
+
+    <div class="rule-grid2">
+      <div class="rule-sec sec-d">
+        <h3 class="rule-sec-h"><span class="idx">04</span>排除与口径 <small>落入排除项不产生分数/不参与统计</small></h3>
+        <div class="rule-card excl-list">
+          <span class="k">设置不合理</span>统一 0 分 → 页面「不适用·设置不合理」；不进重点问题、不进均值/占比。<br>
+          <span class="k">误报 / 可正常通过 / 重复推送</span>该事件占道分钟不计入统计（研判原因 Ⅰ / Ⅲ 类映射以业务确认为准）。<br>
+          <span class="k">设备断测 / 离线</span>当天剔除出分母（不按 0 计）；有效监测 &lt;4 天 → &lt;监测不足&gt;，不出分。<br>
+          <span class="k">非消防车通道</span>不适用、不进评分与重点（设备档案/街道登记）。<br>
+          <span class="k">异常超长</span>单条 &gt;1,440 min 异常校验；跨日按自然日裁到 8:00–22:00 内（单日 ≤840 min）。
+        </div>
+      </div>
+
+      <div class="rule-sec sec-e">
+        <h3 class="rule-sec-h"><span class="idx">05</span>预警响应</h3>
+        <div class="rule-card">
+          <div class="flow-col hi">
+            <div class="fh">重大 / 较大（重点问题）</div>
+            纳入重点问题清单 → 责任单位整改（计划完成时间 / 进度）→ 复核消除（隐患台账）
+          </div>
+          <div class="flow-col" style="margin-top:6px">
+            <div class="fh" style="color:#ffe08f">一般</div>
+            持续监测 / 滚动复评（近 7 天滚动）
+          </div>
+          <div class="flow-col lower" style="margin-top:6px">
+            <div class="fh">较低</div>
+            持续关注，纳入日常巡查与滚动复评
+          </div>
+          <div class="flow-col low" style="margin-top:6px">
+            <div class="fh">低</div>
+            常规监管；每日评分重算，等级动态升降
+          </div>
+          <div class="arrowline"><span>评分</span> → <b>分级</b> → <b>响应</b> → <b>复核</b>；<span>首月无上期快照 → 较上月 —</span></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="rm-foot"><summary>口径说明 · 演示数据与快照规则</summary>
+      <div class="demo-strip">
+        <span><i class="dot" style="background:#ff4a4a"></i>重大 2</span>
+        <span><i class="dot" style="background:#ffa53d"></i>较大 3</span>
+        <span><i class="dot" style="background:#ffd666"></i>一般 1</span>
+        <span><i class="dot" style="background:#4a9eff"></i>较低 1</span>
+        <span><i class="dot" style="background:#33e6b0"></i>低 2</span>
+        <span>· 评估 9 · 不适用 2</span>
+      </div>
+      演示数据：MOCK·评分演示层 E1–E10（评估 9 个，不适用 2 个）；字段来源：建筑属性来自研判交办弹窗（建筑名称/地址）关联建筑主数据，设置合理性/误报/可正常通过来自研判原因字典（Ⅰ/Ⅱ/Ⅲ 类），非通道标记来自设备档案（见方案 §5.3）。<br>
+      快照：开发每日 23:59:59 生成统计快照；环下「较上月」＝本月末日快照 vs 上月末日快照；卡2「风险等级升降指数」取近 12 个月月末快照（演示层为 MOCK 月度值）。<br>
+      口径：日均占道率 = Σ(8:00–22:00 内占道分钟) ÷ Σ(有效监测分钟)；监测 8:00–22:00（14h/天）；阈值与基线为暂定值，上线后按真实数据回测修正。
+    </details>
+  </div>
+</div>
+
+<!-- ================= AI 复盘 · 详细报告弹窗 ================= -->
+<div class="rv-modal" id="rvReport" aria-hidden="true">
+  <div class="rv-modal-box" role="dialog" aria-modal="true" aria-labelledby="rvReportTitle">
+    <div class="rv-modal-h">
+      <div>
+        <div class="rv-modal-kicker">AI 复盘 · 详细报告</div>
+        <h3 id="rvReportTitle">2026年消防通道保畅复盘报告</h3>
+      </div>
+      <div class="rv-modal-meta">数据截止 2026-11-30<br>同比 2025 同窗（334 天）</div>
+      <button class="rv-modal-close" id="rvReportClose" type="button" aria-label="关闭报告">✕</button>
+    </div>
+    <div class="rv-report-nav" id="rvReportNav" role="tablist" aria-label="报告章节">
+      <button type="button" data-sec="0" class="on">核心结论</button>
+      <button type="button" data-sec="1">六维指标同比</button>
+      <button type="button" data-sec="2">亮点成效</button>
+      <button type="button" data-sec="3">待改进领域</button>
+      <button type="button" data-sec="4">下一步建议</button>
+    </div>
+    <div class="rv-modal-b" id="rvReportBody"><div class="rv-stream" id="rvReportStream"></div></div>
+    <div class="rv-modal-f">
+      <span>MOCK 示例数据 · 原型文案与流式为演示，真实报告接入另行排期</span>
+      <button class="rv-skip" id="rvSkipBtn" type="button">跳过动画</button>
+    </div>
+  </div>
+</div>
+
+<div class="stage legacy" aria-hidden="true">
 
   <div class="topbar">
     <div class="brand"><h1>消防通道保畅一件事 · 研判处置情况分析</h1></div>
@@ -972,6 +1707,7 @@
 
 <div id="embedPanel">
   <div class="ep-h">
+    <button class="ep-back" id="elBack" type="button" style="display:none" onclick="location.href='bi-analysis.html'">← 返回总览</button>
     <h2 id="elTitle">研判情况明细</h2>
     <span class="ep-sub" id="elSub"></span>
   </div>
@@ -1814,10 +2550,32 @@ var DEMO_RESULT = {
   '01202611300005': '待IRS核销'
 };
 function _flowResult(r){ return DEMO_RESULT[r[0]] || r[7]; }
+/* ===== v2.41：点位（设备）当前风险等级 —— 与「消防通道保畅分色预警」五档 MOCK 评分层一致 =====
+   评估 9 个点位：重大 2 / 较大 3 / 一般 1 / 较低 1 / 低 2；其余点位未评估（—） */
+var RISK_LEVELS = ['重大','较大','一般','较低','低'];
+var RISK_CLASS = {'重大':'major','较大':'larger','一般':'normal','较低':'lower','低':'low'};
+var RISK_DEV = {
+  '50010301100100001':'重大',  /* 长江支路27号消防通道 */
+  '50010300300100003':'重大',  /* 解放碑民权路商圈车道 */
+  '50010300500100002':'较大',  /* 学田湾正街65号通道 */
+  '50010300700100004':'较大',  /* 菜园坝火车站北广场通道 */
+  '50010301400100009':'较大',  /* 石油路时代天街通道 */
+  '50010300400100005':'一般',  /* 两路口急救中心消防通道 */
+  '50010301000100006':'较低',  /* 朝天门批发市场通道 */
+  '50010300800100007':'低',    /* 南纪门十八梯通道 */
+  '50010301200100008':'低'     /* 大坪正街高层住宅区通道 */
+};
+function _riskOf(r){ return RISK_DEV[r[8]] || ''; }
+function _riskPill(r){
+  var k = _riskOf(r);
+  if(!k) return '<span class="pill n" title="该点位本期未纳入分色预警评估">—</span>';
+  return '<span class="pill rk rk-' + RISK_CLASS[k] + '" title="点位当前风险等级：' + k + '风险（每日 23:59:59 快照）">' + k + '</span>';
+}
+function _riskLabel(v){ return v === 'none' ? '未评估' : v; }
 
-var _drill = {kind:'judge', street:'', conc:'', meth:'', staff:'', kw:'', point:'', dev:'', ev:'', result:'', range:'all', page:1, size:20};
+var _drill = {kind:'judge', street:'', conc:'', meth:'', staff:'', kw:'', point:'', dev:'', ev:'', result:'', risk:'', range:'all', page:1, size:20};
 /* v2.9：表单态与生效态分离——改条件不立即生效，点「查询」才写回 _drill */
-var _form = {street:'', conc:'', meth:'', staff:'', kw:'', result:''};
+var _form = {street:'', conc:'', meth:'', staff:'', kw:'', result:'', risk:''};
 var STAFF = ['张明','李伟','王芳','陈静','刘洋','赵磊'];
 var _staffOpts = [];
 
@@ -1879,6 +2637,7 @@ function drillRows(){
     if(_drill.dev && !_drill.ev && r[8] !== _drill.dev) return false;  /* 有 ev 时 dev 不再二次过滤 */
     if(_drill.staff && _staffOf(r).indexOf(_drill.staff) < 0) return false;
     if(_drill.result && _flowResult(r) !== _drill.result) return false;
+    if(_drill.risk){ if(_drill.risk === 'none'){ if(_riskOf(r)) return false; } else if(_riskOf(r) !== _drill.risk) return false; }
     if(_drill.kw){
       var k = String(_drill.kw).trim().toLowerCase();
       if(!k) return true;
@@ -1892,8 +2651,8 @@ function drillRows(){
 }
 
 function openDrill(kind){
-  _drill = {kind:kind, street:'', conc:'', meth:'', staff:'', kw:'', point:'', dev:'', ev:'', result:'', range:'all', page:1, size:20};
-  _form = {street:'', conc:'', meth:'', staff:'', kw:'', result:''};
+  _drill = {kind:kind, street:'', conc:'', meth:'', staff:'', kw:'', point:'', dev:'', ev:'', result:'', risk:'', range:'all', page:1, size:20};
+  _form = {street:'', conc:'', meth:'', staff:'', kw:'', result:'', risk:''};
   renderDrill();
   document.getElementById('modal').classList.add('on');
 }
@@ -1936,14 +2695,15 @@ function formSet(k, v){ _form[k] = v; }
 function drillApply(){
   _drill.street = _form.street; _drill.conc = _form.conc; _drill.meth = _form.meth;
   _drill.staff = _form.staff;   _drill.kw = _form.kw;   _drill.result = _form.result;
+  _drill.risk = _form.risk;
   _drill.page = 1;
   renderDrill();
 }
 function drillReset(){
-  _form = {street:'', conc:'', meth:'', staff:'', kw:'', result:''};
+  _form = {street:'', conc:'', meth:'', staff:'', kw:'', result:'', risk:''};
   _drill.street = ''; _drill.conc = ''; _drill.meth = '';
   _drill.staff = '';  _drill.kw = '';
-  _drill.point = '';  _drill.dev = '';  _drill.ev = '';  _drill.result = '';
+  _drill.point = '';  _drill.dev = '';  _drill.ev = '';  _drill.result = '';  _drill.risk = '';
   _drill.page = 1;
   renderDrill();
 }
@@ -2003,10 +2763,10 @@ function _csv(v){
 function drillExport(){
   var rows = drillRows();
   if(!rows.length){ alert('当前查询条件下没有可导出的数据。'); return; }
-  var head = ['事件编号','设备ID','点位','街道','占道时长','研判时间','结论','处置方式','处置人','结果','研判来源'];
+  var head = ['事件编号','设备ID','点位','街道','风险','占道时长','研判时间','结论','处置方式','处置人','结果','研判来源'];
   var out = [head.join(',')];
   rows.forEach(function(r){
-    out.push([r[0], r[8], r[1], r[2], r[6], r[3], r[4], r[5],
+    out.push([r[0], r[8], r[1], r[2], (_riskOf(r) || '未评估'), r[6], r[3], r[4], r[5],
               _staffOf(r), _flowResult(r), (r[9] === 'ai' ? 'AI 自动' : '人工')].map(_csv).join(','));
   });
   var csv = '\ufeff' + out.join('\r\n');
@@ -3532,6 +4292,10 @@ function renderDrill(){
   fh += '<select onchange="formSet(\'street\', this.value)"><option value="">全部街道</option>' +
     streets.map(function(x){ return '<option value="' + esc(x) + '"' + (_form.street === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
     '</select>';
+  fh += '<select class="risk-sel" onchange="formSet(\'risk\', this.value)" title="按点位当前风险等级筛选"><option value="">全部风险</option>' +
+    RISK_LEVELS.map(function(x){ return '<option value="' + x + '"' + (_form.risk === x ? ' selected' : '') + '>' + x + '风险</option>'; }).join('') +
+    '<option value="none"' + (_form.risk === 'none' ? ' selected' : '') + '>未评估</option>' +
+    '</select>';
   fh += '<select onchange="formSet(\'conc\', this.value)"><option value="">全部结论</option>' +
     concOpts.map(function(x){ return '<option value="' + x + '"' + (_form.conc === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') +
     '</select>';
@@ -3556,6 +4320,7 @@ function renderDrill(){
 
   var chips = '';
   if(_drill.street) chips += '<span class="chip-f">街道 <b>' + esc(_drill.street) + '</b><i onclick="drillClear(\'street\')" title="剔除该条件">✕</i></span>';
+  if(_drill.risk) chips += '<span class="chip-f">风险 <b>' + esc(_riskLabel(_drill.risk)) + '</b><i onclick="drillClear(\'risk\')" title="剔除该条件">✕</i></span>';
   if(_drill.conc) chips += '<span class="chip-f">结论 <b>' + esc(_drill.conc) + '</b><i onclick="drillClear(\'conc\')" title="剔除该条件">✕</i></span>';
   if(_drill.meth) chips += '<span class="chip-f">处置方式 <b>' + (_drill.meth === '—' ? '未处置' : esc(_drill.meth)) + '</b><i onclick="drillClear(\'meth\')" title="剔除该条件">✕</i></span>';
   if(_drill.result) chips += '<span class="chip-f">结果 <b>' + esc(_drill.result) + '</b><i onclick="drillClear(\'result\')" title="剔除该条件">✕</i></span>';
@@ -3572,6 +4337,7 @@ function renderDrill(){
     '<th style="width:clamp(120px,7.4vw,142px)">事件编号</th>' +
     '<th style="width:clamp(180px,12vw,240px)">设备ID</th><th style="width:clamp(130px,8vw,150px)">点位</th>' +
     '<th style="width:clamp(104px,6.4vw,124px)">街道</th>' +
+    '<th style="width:clamp(78px,5vw,96px)">风险</th>' +
     '<th class="cam-th" style="width:clamp(284px,16.6vw,322px)">' +
       '<span class="cam-th-main">处置情况</span>' +
       '<span class="cam-th-sub"><i>预警</i><i>研判</i><i>处置后</i></span>' +
@@ -3600,6 +4366,7 @@ function renderDrill(){
       '<td class="pt dev" data-d="' + esc(r[8]) + '" onclick="drillSetDev(this.getAttribute(\'data-d\'))" title="点击按该设备筛选">' + esc(r[8] || '—') + '</td>' +
       '<td class="pt" data-p="' + esc(r[1]) + '" onclick="drillSetPoint(this.getAttribute(\'data-p\'))" title="' + esc(r[1]) + '">' + esc(r[1]) + '</td>' +
       '<td>' + esc(r[2]) + '</td>' +
+      '<td class="risk-cell">' + _riskPill(r) + '</td>' +
       '<td class="cam-cell">' + camTrio(r) + '</td>' +
       '<td>' + esc(r[6]) + '</td>' +
       '<td>' + esc(r[3] || '—') + '</td>' +
@@ -3616,7 +4383,7 @@ function renderDrill(){
       })() + '</td>' +
       '</tr>';
   });
-  if(!pageRows.length) h += '<tr><td colspan="11" style="text-align:center;color:#6f8fb0;padding:36px">当前筛选条件下暂无明细</td></tr>';
+  if(!pageRows.length) h += '<tr><td colspan="12" style="text-align:center;color:#6f8fb0;padding:36px">当前筛选条件下暂无明细</td></tr>';
   h += '</tbody></table>';
   document.getElementById(U.b).innerHTML = h;
 
@@ -3729,7 +4496,7 @@ function queryParam(k){
   return m ? decodeURIComponent(m[1]) : '';
 }
 var _qDev = queryParam('dev'), _qEv = queryParam('ev'), _qS = queryParam('s'), _qE = queryParam('e'), _qKind = queryParam('kind'),
-    _qStaff = queryParam('staff');
+    _qStaff = queryParam('staff'), _qRisk = queryParam('risk'), _qFrom = queryParam('from');
 if(_qS && _qE){
   var _ps = parseYmd(_qS), _pe = parseYmd(_qE);
   if(_ps && _pe){ state.s = _ps; state.e = _pe; }
@@ -3768,7 +4535,10 @@ if(EMBED){
   document.body.classList.add('embed');
   _drill = {kind: (_qKind === 'disp' ? 'disp' : 'judge'), street:'', conc:'', meth:'',
             staff: (_qStaff === 'ai' ? '系统（AI）' : (_qStaff || '')), kw:'',
-            point:'', dev:_qDev || '', ev:_qEv || '', result:'', range:'all', page:1, size:20};
+            point:'', dev:_qDev || '', ev:_qEv || '', result:'', risk: (_qRisk === 'none' || RISK_LEVELS.indexOf(_qRisk) >= 0 ? _qRisk : ''),
+            range:'all', page:1, size:20};
+  _form.risk = _drill.risk;
+  if(_qFrom === 'overview'){ var _bk = document.getElementById('elBack'); if(_bk) _bk.style.display = ''; }
   renderDrill();
   /* v2.7：向驾驶舱握手，供父页面判断明细页是否真的加载成功 */
   try{ parent.postMessage('bi-ready','*'); }catch(err){}
@@ -3781,17 +4551,667 @@ if(EMBED){
       try{ parent.postMessage('bi-close','*'); }catch(err){}
     }
   });
-} else if((_qDev && _qDev.length >= 8) || _qEv || _qStaff){
+} else if((_qDev && _qDev.length >= 8) || _qEv || _qStaff || _qRisk){
   setTimeout(function(){
     openDrill(_qKind === 'disp' ? 'disp' : 'judge');
     if(_qDev) _drill.dev = _qDev;
     if(_qEv)  _drill.ev  = _qEv;
     /* v2.23：staff=ai 等价于「处置人 = 系统（AI）」，筛出 AI 处置事件 */
     if(_qStaff) _drill.staff = (_qStaff === 'ai') ? '系统（AI）' : _qStaff;
+    if(_qRisk === 'none' || RISK_LEVELS.indexOf(_qRisk) >= 0){ _drill.risk = _qRisk; _form.risk = _qRisk; }
     _drill.page = 1;
     renderDrill();
   }, 140);
 }
+</script>
+<script>
+/* ================= v2.38 监督复盘总览（独立 IIFE，不改旧首页脚本） ================= */
+(function(){
+  'use strict';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function reduced(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  /* ---------- 1. 从内联 RAW 聚合六维 ---------- */
+  var raw = (typeof RAW !== 'undefined' && RAW && RAW.rows) ? RAW : null;
+  function sumRange(lo, hi){
+    var keys = raw ? raw.keys : [], sums = {_days:0}, i, k, row, v;
+    for(k=0;k<keys.length;k++) sums[keys[k]] = 0;
+    if(!raw) return sums;
+    for(i=0;i<raw.rows.length;i++){
+      row = raw.rows[i];
+      if(!row || row[0] < lo || row[0] > hi) continue;
+      sums._days++;
+      for(k=0;k<keys.length;k++){
+        v = row[k+1];
+        if(typeof v === 'number' && isFinite(v)) sums[keys[k]] += v;
+      }
+    }
+    return sums;
+  }
+  var A = sumRange('2026-01-01', '2026-11-30');
+  var B = sumRange('2025-01-01', '2025-11-30');
+  var dayA = A._days || 334, dayB = B._days || 334;
+
+  var dims = [
+    {name:'占道事件数', unit:'件', dec:0, cur:A.t, prev:B.t, lowerBetter:true, mode:'pct',
+     tip:'统计期内产生的占道事件总数；越少越好。'},
+    {name:'平均时长', unit:'min', dec:1, cur:A.ds / A.dc, prev:B.ds / B.dc, lowerBetter:true, mode:'pct',
+     tip:'有效占道事件的平均占道时长（不含车辆驶离关闭）；越短越好。'},
+    {name:'占道率', unit:'%', dec:1, cur:A.ds / (dayA * 1440) * 100, prev:B.ds / (dayB * 1440) * 100, lowerBetter:true, mode:'pp',
+     tip:'统计期内占道时长占观测时段的比例；越低越好。'},
+    {name:'超长占道事件总数', unit:'件', dec:0, cur:A.o, prev:B.o, lowerBetter:true, mode:'pct',
+     tip:'单次占道超过 150 分钟（参考阈值）的件数；越少越好。'},
+    {name:'协同处置效率', unit:'%', dec:1, cur:A.dd / A.dp * 100, prev:B.dd / B.dp * 100, lowerBetter:false, mode:'pp',
+     tip:'转派事项中已完成回执的比例；越高越好。'},
+    {name:'研判率', unit:'%', dec:1, cur:A.j / A.t * 100, prev:B.j / B.t * 100, lowerBetter:false, mode:'pp',
+     tip:'已研判事件占全部事件的比例；越高越好。'}
+  ];
+  dims.forEach(function(d){
+    var diff = d.cur - d.prev;
+    var equal = Math.abs(diff) < 1e-7;
+    var better = d.lowerBetter ? (diff < 0) : (diff > 0);
+    d.state = equal ? 'flat' : (better ? 'good' : 'bad');
+    d.curText = d.dec ? d.cur.toFixed(d.dec) : String(Math.round(d.cur));
+    d.prevText = d.dec ? d.prev.toFixed(d.dec) : String(Math.round(d.prev));
+    if(equal){ d.deltaText = '持平'; }
+    else {
+      var arrow = diff > 0 ? '↑' : '↓';
+      var mag = d.mode === 'pp' ? (Math.abs(diff).toFixed(1) + 'pp') : (Math.abs(diff / d.prev * 100).toFixed(1) + '%');
+      d.deltaText = arrow + ' ' + mag;
+    }
+  });
+
+  /* ---------- 2. 六维质效 6 行 ---------- */
+  var sixList = $('rvSixList');
+  function renderSix(){
+    if(!sixList) return;
+    var html = '';
+    dims.forEach(function(d, i){
+      html += '<div class="rv-six-row" data-rv-row="' + i + '">'
+        + '<div class="rv-six-name"><span>' + esc(d.name) + '</span>'
+        + '<span class="info" data-tip="' + esc(d.tip) + '" tabindex="0" aria-label="' + esc(d.name + '口径') + '">i</span></div>'
+        + '<div class="rv-six-val"><span class="rv-six-cur">' + d.curText + (d.unit ? '<small>' + esc(d.unit) + '</small>' : '') + '</span></div>'
+        + '<span class="rv-six-prev">去年 ' + d.prevText + (d.unit === '%' ? '%' : (d.unit ? ' ' + esc(d.unit) : '')) + '</span>'
+        + '<span class="rv-six-delta ' + d.state + '" title="' + (d.mode === 'pp' ? '较去年百分点差' : '较去年相对变化') + '">' + esc(d.deltaText) + '</span>'
+        + '</div>';
+    });
+    sixList.innerHTML = html;
+    Array.prototype.forEach.call(sixList.querySelectorAll('[data-rv-row]'), function(row){
+      var idx = +row.getAttribute('data-rv-row');
+      row.addEventListener('mouseenter', function(){ setAxis(idx, true); });
+      row.addEventListener('mouseleave', function(){ setAxis(idx, false); });
+      row.addEventListener('focusin', function(){ setAxis(idx, true); });
+      row.addEventListener('focusout', function(e){ if(!row.contains(e.relatedTarget)) setAxis(idx, false); });
+    });
+  }
+
+  /* ---------- 3. 六维雷达（MOCK） ---------- */
+  var RADAR_VALS = [101, 110, 106, 122, 104, 108];
+  var AXIS_NAMES = ['占道事件数','平均时长','占道率','超长占道事件总数','协同处置效率','研判率'];
+  function buildRadar(vals, opt){
+    opt = opt || {};
+    var modal = !!opt.modal;
+    var W = modal ? 560 : 720, H = modal ? 470 : 300;
+    var cx = modal ? 280 : 360, cy = modal ? 230 : 156, RX = modal ? 158 : 202, RY = modal ? 158 : 108, MIN = 80, MAX = 130;
+    var nameSize = modal ? 18 : 15, valSize = modal ? 19 : 16;
+    var ang = [-90, -30, 30, 90, 150, 210];
+    function point(i, v){
+      var a = ang[i] * Math.PI / 180, k = (v - MIN) / (MAX - MIN);
+      return { x: cx + Math.cos(a) * RX * k, y: cy + Math.sin(a) * RY * k };
+    }
+    function pts(values){
+      return values.map(function(v, i){ var p = point(i, v); return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+    }
+    var names = AXIS_NAMES;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="六维雷达图：2025 年 = 100 基准，2026 年改善指数">';
+    [90, 100, 110, 120, 130].forEach(function(v){
+      var arr = names.map(function(){ return v; });
+      s += '<polygon points="' + pts(arr) + '" fill="none" stroke="' + (v === 100 ? 'rgba(156,184,212,.62)' : (v === 130 ? 'rgba(64,160,255,.26)' : 'rgba(64,160,255,.12)')) + '" stroke-width="' + (v === 100 ? 1.2 : (v === 130 ? 1 : .7)) + '"' + (v === 100 ? ' stroke-dasharray="4 4"' : '') + '/>';
+    });
+    ang.forEach(function(a){
+      var rad = a * Math.PI / 180, x = cx + Math.cos(rad) * RX, y = cy + Math.sin(rad) * RY;
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="rgba(64,160,255,.2)" stroke-width=".8"/>';
+    });
+    s += '<polygon points="' + pts(vals) + '" fill="rgba(42,195,252,.18)" stroke="#2ac3fc" stroke-width="2.2" stroke-linejoin="round"/>';
+    vals.forEach(function(v, i){
+      var p = point(i, v);
+      s += '<g class="rv-vertex" data-rv-axis="' + i + '">'
+        + '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.4" fill="#2ac3fc" stroke="rgba(4,16,30,.95)" stroke-width="1.2" tabindex="0" role="img" data-tip="' + esc(names[i] + '：去年 100 → 今年 ' + v + '（' + ((v - 100) >= 0 ? '+' : '') + (v - 100) + '）') + '"/>'
+        + '</g>';
+    });
+    names.forEach(function(nm, i){
+      var a = ang[i] * Math.PI / 180;
+      var anchor = (i === 0 || i === 3) ? 'middle' : ((i === 1 || i === 2) ? 'start' : 'end');
+      var axisTip = names[i] + '：去年 100 → 今年 ' + vals[i] + '（' + ((vals[i] - 100) >= 0 ? '+' : '') + (vals[i] - 100) + '）';
+      s += '<g class="rv-axis" data-rv-axis="' + i + '" data-tip="' + esc(axisTip) + '">';
+      if(modal){
+        var lr = RX + 30, lx = cx + Math.cos(a) * lr, ly = cy + Math.sin(a) * lr, x, y1, y2;
+        if(i === 0){ x = cx; y1 = 20; y2 = 42; }
+        else if(i === 3){ x = cx; y1 = 418; y2 = 442; }
+        else { x = lx; y1 = ly - 4; y2 = ly + 17; }
+        s += '<text x="' + x.toFixed(1) + '" y="' + y1.toFixed(1) + '" text-anchor="' + anchor + '" style="font-size:' + nameSize + 'px">' + esc(nm) + '</text>'
+          + '<text class="rv-av" x="' + x.toFixed(1) + '" y="' + y2.toFixed(1) + '" text-anchor="' + anchor + '" style="font-size:' + valSize + 'px">' + vals[i] + '</text>';
+      } else {
+        var xm, ym;
+        if(i === 0){ xm = cx; ym = 24; }
+        else if(i === 3){ xm = cx; ym = cy + RY + 36; }
+        else { xm = cx + Math.cos(a) * (RX + 16); ym = cy + Math.sin(a) * (RY + 16) + 5; }
+        s += '<text x="' + xm.toFixed(1) + '" y="' + ym.toFixed(1) + '" text-anchor="' + anchor + '">'
+          + '<tspan>' + esc(nm) + '</tspan><tspan class="rv-av" dx="5">' + vals[i] + '</tspan></text>';
+      }
+      s += '</g>';
+    });
+    return s + '</svg>';
+  }
+  function setAxis(i, on){
+    if(sixList){
+      var row = sixList.querySelector('[data-rv-row="' + i + '"]');
+      if(row) row.classList.toggle('on', !!on);
+    }
+    var host = $('rvRadar');
+    if(host && host.querySelectorAll){
+      var gs = host.querySelectorAll('[data-rv-axis="' + i + '"]');
+      for(var k = 0; k < gs.length; k++) gs[k].classList.toggle('on', !!on);
+    }
+  }
+  function renderRadar(){
+    var host = $('rvRadar');
+    if(!host) return;
+    host.innerHTML = buildRadar(RADAR_VALS);
+    var verts = host.querySelectorAll('.rv-vertex circle');
+    Array.prototype.forEach.call(verts, function(c, i){
+      c.setAttribute('tabindex', i === 0 ? '0' : '-1');
+      c.addEventListener('focus', function(){
+        Array.prototype.forEach.call(verts, function(o, j){ o.setAttribute('tabindex', j === i ? '0' : '-1'); });
+      });
+      c.addEventListener('keydown', function(e){
+        var n = -1;
+        if(e.key === 'ArrowRight' || e.key === 'ArrowDown') n = Math.min(verts.length - 1, i + 1);
+        else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = Math.max(0, i - 1);
+        else if(e.key === 'Home') n = 0;
+        else if(e.key === 'End') n = verts.length - 1;
+        if(n >= 0 && n !== i){ e.preventDefault(); verts[n].focus(); }
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-rv-axis]'), function(g){
+      var idx = +g.getAttribute('data-rv-axis');
+      g.addEventListener('mouseenter', function(){ setAxis(idx, true); });
+      g.addEventListener('mouseleave', function(){ setAxis(idx, false); });
+      g.addEventListener('focusin', function(){ setAxis(idx, true); });
+      g.addEventListener('focusout', function(e){ if(!g.contains(e.relatedTarget)) setAxis(idx, false); });
+    });
+  }
+
+  /* ---------- 4. 卡2 风险等级升降指数（复刻 firewatch：五档可筛 + 堆叠柱 + 分档趋势线） ---------- */
+  function initIndex(){
+    var host = $('rvIdxChart'), tip = $('rvIdxTip'), leg = $('rvIdxLegend');
+    if(!host || !tip || !leg) return;
+    var LV = [
+      { n:'重大', c:'#ff4a4a', bar:'#8f2b2b', barA:'#ff4a4a', line:'#ff5d5d', sw:'#ff4a4a', def:true },
+      { n:'较大', c:'#ffa53d', bar:'#8a5a1e', barA:'#ffa53d', line:'#ffb85c', sw:'#ffa53d', def:true },
+      { n:'一般', c:'#ffd666', bar:'#7a692f', barA:'#ffd666', line:'#ffe08a', sw:'#ffd666', def:false },
+      { n:'较低', c:'#4a9eff', bar:'#245a96', barA:'#4a9eff', line:'#6cb0ff', sw:'#4a9eff', def:false },
+      { n:'低',   c:'#33e6b0', bar:'#167a63', barA:'#33e6b0', line:'#55eec0', sw:'#33e6b0', def:false }
+    ];
+    /* [年月, 重大, 较大, 一般, 较低, 低] —— 2026-12-21 五档改版后重算的 MOCK 月度序列 */
+    var M = [
+      ['2025-12', 1,2,3,1,2], ['2026-01', 1,3,2,1,2], ['2026-02', 1,2,2,1,1], ['2026-03', 0,2,3,1,2],
+      ['2026-04', 1,1,3,1,2], ['2026-05', 1,2,2,1,2], ['2026-06', 2,1,2,1,2], ['2026-07', 1,2,2,1,2],
+      ['2026-08', 2,2,1,1,2], ['2026-09', 1,3,1,1,1], ['2026-10', 3,2,2,1,1], ['2026-11', 2,3,1,1,2]
+    ];
+    var W = 720, H = 156, X0 = 34, X1 = 712, Y0 = 10, Y1 = 114, BAND = (X1 - X0) / M.length, BW = 26, BG = 35;
+    var sel = {};
+    LV.forEach(function(l){ sel[l.n] = l.def; });
+    var active = M.length - 1, svg = null, cols = [], bgs = [];
+    var paused = false, timer = null;
+
+    function ymLabel(ym){ return ym.slice(0, 4) + '年' + parseInt(ym.slice(5), 10) + '月'; }
+    function anySel(){ return LV.some(function(l){ return sel[l.n]; }); }
+    function totalAt(i){ var t = 0; LV.forEach(function(l, ki){ if(sel[l.n]) t += M[i][ki + 1]; }); return t; }
+    function axisMax(){
+      var mx = 0;
+      M.forEach(function(r, i){ mx = Math.max(mx, totalAt(i)); });
+      if(mx <= 0) return { max: 8, step: 2 };
+      var w = mx * 1.15, raw = w / 4, q = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), z = raw / q;
+      var me = (z <= 1 ? 1 : z <= 2 ? 2 : z <= 5 ? 5 : 10) * q;
+      return { max: Math.ceil(w / me) * me, step: me };
+    }
+    function momHtml(cur, prev){
+      if(prev === null || prev === undefined) return '<span class="rv-flat">—</span>';
+      if(cur === prev) return '<span class="rv-flat">持平</span>';
+      if(prev === 0) return '<span class="rv-up">↑新增</span>';
+      var d = (cur - prev) / prev * 100;
+      return '<span class="' + (d > 0 ? 'rv-up' : 'rv-dn') + '">' + (d > 0 ? '↑' : '↓') + Math.abs(d).toFixed(1) + '%</span>';
+    }
+
+    function buildLegend(){
+      leg.innerHTML = LV.map(function(l){
+        return '<button type="button" class="rv-idx-lg' + (sel[l.n] ? '' : ' is-off') + '" data-lv="' + l.n + '" aria-pressed="' + (sel[l.n] ? 'true' : 'false') + '">'
+          + '<i style="background:' + l.sw + '"></i>' + l.n + '</button>';
+      }).join('');
+      Array.prototype.forEach.call(leg.querySelectorAll('.rv-idx-lg'), function(btn){
+        btn.addEventListener('click', function(){
+          var k = btn.getAttribute('data-lv');
+          sel[k] = !sel[k];
+          buildLegend();
+          render();
+          paint();
+          if(!timer) startTimer();
+        });
+      });
+    }
+
+    function render(){
+      var a = axisMax();
+      function Y(v){ return Y1 - v / a.max * (Y1 - Y0); }
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="风险等级升降指数：近 12 个月评估点位数，按所选风险等级堆叠并绘制趋势线">';
+      for(var tk = 0; tk <= a.max + 1e-9; tk += a.step){
+        var gy = Y(tk);
+        s += '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="' + (tk === 0 ? 'rgba(140,180,220,.42)' : 'rgba(145,151,153,.42)') + '"' + (tk === 0 ? '' : ' stroke-dasharray="4 4"') + ' stroke-width="1"/>';
+        s += '<text class="rv-idx-ylab" x="' + (X0 - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + Math.round(tk) + '</text>';
+      }
+      M.forEach(function(row, i){
+        var bx = X0 + i * BAND + (BAND - BG) / 2;
+        s += '<rect class="rv-idx-bg" data-i="' + i + '" x="' + bx.toFixed(1) + '" y="' + Y0 + '" width="' + BG + '" height="' + (Y1 - Y0) + '"/>';
+      });
+      if(!anySel()){
+        s += '<text class="rv-idx-empty" x="' + W / 2 + '" y="' + (Y0 + Y1) / 2 + '" text-anchor="middle">请至少选择一个风险等级</text>';
+      }
+      M.forEach(function(row, i){
+        var cx = X0 + i * BAND + BAND / 2, x = cx - BW / 2, acc = 0;
+        s += '<g class="rv-idx-col" data-i="' + i + '" tabindex="-1" role="button" aria-label="' + ymLabel(row[0]) + '，所选等级共 ' + totalAt(i) + ' 个评估点位">';
+        for(var k = LV.length - 1; k >= 0; k--){
+          var l = LV[k]; if(!sel[l.n]) continue;
+          var v = row[k + 1]; if(!v) continue;
+          var hh = v / a.max * (Y1 - Y0), yTop = Y(acc + v);
+          s += '<rect class="rv-idx-bar" x="' + x.toFixed(1) + '" y="' + yTop.toFixed(2) + '" width="' + BW + '" height="' + hh.toFixed(2) + '" style="--bar:' + l.bar + ';--barA:' + l.barA + '"/>';
+          acc += v;
+        }
+        s += '<rect class="rv-idx-band" x="' + (X0 + i * BAND).toFixed(1) + '" y="' + Y0 + '" width="' + BAND.toFixed(1) + '" height="' + (H - Y0) + '"/>';
+        s += '<text class="rv-idx-label" x="' + cx.toFixed(1) + '" y="' + (Y1 + 17) + '" text-anchor="middle">' + parseInt(row[0].slice(5), 10) + '月</text>';
+        s += '</g>';
+      });
+      if(anySel()){
+        LV.forEach(function(l, ki){
+          if(!sel[l.n]) return;
+          var pts = M.map(function(row, i){
+            var cx = X0 + i * BAND + BAND / 2, y = Y(row[ki + 1]);
+            return cx.toFixed(1) + ',' + y.toFixed(1);
+          }).join(' ');
+          s += '<polyline class="rv-idx-line" points="' + pts + '" stroke="' + l.line + '"/>';
+          M.forEach(function(row, i){
+            var cx = X0 + i * BAND + BAND / 2, y = Y(row[ki + 1]);
+            s += '<circle class="rv-idx-pt" cx="' + cx.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.1" fill="#fff" stroke="' + l.line + '"/>';
+          });
+        });
+      }
+      s += '<text class="rv-idx-yr" x="' + (X0 + BAND / 2).toFixed(1) + '" y="' + (Y1 + 34) + '" text-anchor="middle">2025</text>';
+      s += '<text class="rv-idx-yr" x="' + ((X0 + BAND + X1) / 2).toFixed(1) + '" y="' + (Y1 + 34) + '" text-anchor="middle">2026</text>';
+      s += '</svg>';
+      var old = host.querySelector('svg');
+      if(old) host.removeChild(old);
+      host.insertAdjacentHTML('afterbegin', s);
+      svg = host.querySelector('svg');
+      cols = svg.querySelectorAll('.rv-idx-col');
+      bgs = svg.querySelectorAll('.rv-idx-bg');
+
+      Array.prototype.forEach.call(cols, function(c, i){
+        c.addEventListener('mouseenter', function(){ pause(); setActive(i, true); });
+        c.addEventListener('focus', function(){ pause(); Array.prototype.forEach.call(cols, function(o, j){ o.setAttribute('tabindex', j === i ? '0' : '-1'); }); setActive(i, true); });
+        c.addEventListener('keydown', function(e){
+          var n = -1;
+          if(e.key === 'ArrowRight' || e.key === 'ArrowDown') n = Math.min(cols.length - 1, i + 1);
+          else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = Math.max(0, i - 1);
+          else if(e.key === 'Home') n = 0;
+          else if(e.key === 'End') n = cols.length - 1;
+          if(n >= 0 && n !== i){ e.preventDefault(); cols[n].focus(); }
+        });
+      });
+      if(svg){
+        svg.addEventListener('mouseleave', function(){ if(paused){ paused = false; } });
+        svg.addEventListener('focusout', function(e){ if(!svg.contains(e.relatedTarget)){ if(paused){ paused = false; } } });
+      }
+    }
+
+    function show(i){
+      if(i < 0 || i >= M.length) return;
+      var row = M[i], t = totalAt(i), pv = i > 0 ? M[i - 1] : null;
+      var html = '<div class="it-h"><b>' + ymLabel(row[0]) + '</b><span>总计 ' + t + '</span></div>';
+      LV.forEach(function(l, ki){
+        if(!sel[l.n]) return;
+        html += '<div class="it-r"><i style="background:' + l.sw + '"></i><span class="nm">' + l.n + '风险</span>'
+          + '<b class="ct">' + row[ki + 1] + '</b>'
+          + '<span class="ch">' + momHtml(row[ki + 1], pv ? pv[ki + 1] : null) + '</span></div>';
+      });
+      tip.innerHTML = html;
+      tip.classList.add('on');
+      if(!svg) return;
+      var hr = host.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+      var sc = Math.min(sr.width / W, sr.height / H);
+      var ox = sr.left + (sr.width - W * sc) / 2, oy = sr.top + (sr.height - H * sc) / 2;
+      var px = (X0 + i * BAND + BAND / 2) * sc + ox - hr.left;
+      var tw = tip.offsetWidth || 236;
+      var left = px - tw / 2;
+      if(left < 2) left = 2;
+      if(left > host.clientWidth - tw - 2) left = host.clientWidth - tw - 2;
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(2, (Y0 * sc + oy - hr.top)) + 'px';
+    }
+    function hide(){ tip.classList.remove('on'); }
+
+    function paint(){
+      Array.prototype.forEach.call(cols, function(c, i){
+        c.classList.toggle('on', i === active);
+        c.setAttribute('tabindex', i === active ? '0' : '-1');
+      });
+      Array.prototype.forEach.call(bgs, function(b, i){ b.classList.toggle('on', i === active); });
+      if(active >= 0 && anySel()) show(active); else hide();
+    }
+    function setActive(i, fromUser){ active = (i + M.length) % M.length; if(fromUser){ /* keep */ } paint(); }
+    function pause(){ paused = true; }
+    function startTimer(){
+      if(timer || reduced()) return;
+      timer = setInterval(function(){
+        if(paused) return;
+        active = (active + 1) % M.length;
+        paint();
+      }, 4000);
+    }
+    function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) stopTimer(); else startTimer(); });
+
+    buildLegend();
+    render();
+    paint();
+    startTimer();
+  }
+  try{ initIndex(); }catch(err){ if(window.console && console.warn) console.warn('index chart init failed', err); }
+
+  /* ---------- 4b. 卡1 五档点击 → 研判情况明细（按风险筛选） ---------- */
+  function riskListUrl(risk){
+    return 'bi-analysis.html?view=list&embed=1&kind=judge&risk=' + encodeURIComponent(risk) + '&from=overview';
+  }
+  function goRisk(risk){ location.href = riskListUrl(risk); }
+  Array.prototype.forEach.call(document.querySelectorAll('.rv-ring-item[data-risk]'), function(el){
+    el.addEventListener('click', function(){ goRisk(el.getAttribute('data-risk')); });
+    el.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goRisk(el.getAttribute('data-risk')); }
+    });
+  });
+
+  /* ---------- 5. 评估规则弹层 ---------- */
+  var rulesBack = $('rvRulesBack'), rulesBtn = $('rvRulesBtn'), rulesClose = $('rvRulesClose');
+  function openRules(){
+    if(!rulesBack) return;
+    rulesBack.classList.add('on');
+    rulesBack.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){ if(rulesClose) rulesClose.focus(); }, 60);
+  }
+  function closeRules(){
+    if(!rulesBack || !rulesBack.classList.contains('on')) return;
+    rulesBack.classList.remove('on');
+    rulesBack.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if(rulesBtn) rulesBtn.focus();
+  }
+  if(rulesBtn) rulesBtn.addEventListener('click', openRules);
+  if(rulesClose) rulesClose.addEventListener('click', closeRules);
+  if(rulesBack) rulesBack.addEventListener('click', function(e){ if(e.target === rulesBack) closeRules(); });
+
+  /* ---------- 6. ⓘ 键盘 focus 支持（沿用既有 #tip 全局浮层） ---------- */
+  var tipEl = $('tip');
+  function showTipFor(el){
+    if(!tipEl || !el) return;
+    tipEl.innerHTML = el.getAttribute('data-tip') || '';
+    tipEl.style.display = 'block';
+    var r = el.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    var left = r.left + r.width / 2 - tw / 2, top = r.top - th - 12;
+    if(left < 12) left = 12;
+    if(left + tw > window.innerWidth - 12) left = window.innerWidth - tw - 12;
+    if(top < 12) top = r.bottom + 12;
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+  document.addEventListener('focusin', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+    if(el) showTipFor(el);
+  });
+  document.addEventListener('focusout', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+    if(el && tipEl) tipEl.style.display = 'none';
+  });
+
+  /* ---------- 7. AI 复盘条流式 ---------- */
+  var avgRel = Math.abs((dims[1].cur - dims[1].prev) / dims[1].prev * 100).toFixed(1);
+  var superRel = Math.abs((dims[3].cur - dims[3].prev) / dims[3].prev * 100).toFixed(1);
+  var occPP = Math.abs(dims[2].cur - dims[2].prev).toFixed(1);
+  var SENT = '今年占道事件 ' + dims[0].curText + ' 件，与去年基本持平；平均时长缩短 ' + avgRel + '%、超长占道事件总数下降 ' + superRel + '%，研判率与协同处置效率继续提升，整体处置质效优于去年。';
+  var TIPS = '① 超长占道事件总数仍有 ' + dims[3].curText + ' 件，建议关注反复超时点位；② 占道率 ' + dims[2].curText + '%，同比下降 ' + occPP + ' 个百分点，仍有压降空间。';
+  var aiLine = $('rvAiLine'), aiTips = $('rvAiTips'), aiCaret = $('rvAiCaret'), aiCaret2 = $('rvAiCaret2');
+  function typeInto(el, text, speed, done){
+    if(!el) return;
+    var i = 0;
+    el.textContent = '';
+    (function step(){
+      if(i >= text.length){ if(done) done(); return; }
+      el.textContent += text.charAt(i++);
+      setTimeout(step, speed);
+    })();
+  }
+  function runAiIntro(){
+    if(!aiLine || !aiTips) return;
+    if(reduced()){
+      aiLine.textContent = SENT; aiTips.textContent = TIPS;
+      if(aiCaret) aiCaret.classList.add('done');
+      if(aiCaret2) aiCaret2.style.display = 'none';
+      return;
+    }
+    setTimeout(function(){
+      typeInto(aiLine, SENT, 22, function(){
+        if(aiCaret) aiCaret.classList.add('done');
+        if(aiCaret2) aiCaret2.style.display = 'inline-block';
+        typeInto(aiTips, TIPS, 18, function(){ if(aiCaret2) aiCaret2.style.display = 'none'; });
+      });
+    }, 420);
+  }
+
+  /* ---------- 8. AI 复盘详细报告弹窗 ---------- */
+  var modal = $('rvReport'), reportBody = $('rvReportBody'), stream = $('rvReportStream');
+  var reportClose = $('rvReportClose'), skipBtn = $('rvSkipBtn');
+  var reportRun = 0, reportTimers = [], lastFocus = null, reportActive = false, navLocked = false;
+
+  var REPORT = [
+    { t:'核心结论',
+      text:'2026 年 1—11 月，全区消防通道占道事件 924 件，与上年同期（922 件）基本持平；处置质效整体好于去年：平均时长缩短 8.4%，超长占道事件总数减少 43.6%，研判率与协同处置效率分别提升 6.7 和 1.7 个百分点。',
+      extra:'kpi' },
+    { t:'六维指标同比',
+      text:'六项核心指标中，平均时长、占道率、超长占道事件总数、协同处置效率、研判率五项优于去年；占道事件数与去年基本持平（同比 +0.2%）。',
+      extra:'radar' },
+    { t:'亮点成效',
+      text:'① 平均时长由 123.4 分钟降至 113.0 分钟，缩短 10.4 分钟；② 超长占道事件总数由 156 件降至 88 件，减少 68 件；③ 研判率由 84.9% 提升至 91.7%，协同处置效率由 94.0% 提升至 95.7%；④ 占道率由 20.8% 降至 19.7%，下降 1.1 个百分点。',
+      extra:'' },
+    { t:'待改进领域',
+      text:'① 占道事件数 924 件，同比增加 2 件，总量尚未下降；② 超长占道事件总数仍有 88 件，绝对量仍需继续压降；③ 占道率 19.7%，约两成监测时段仍存在通道被占用情况，改善空间仍在。',
+      extra:'' },
+    { t:'下一步建议',
+      text:'结合六维表现，提出三项改进建议：',
+      extra:'recs' }
+  ];
+
+  function extraHtml(kind){
+    if(kind === 'kpi'){
+      return '<div class="rv-kpi-row">'
+        + '<div class="rv-kpi"><div class="rv-kpi-num">924<small>件</small></div><div class="rv-kpi-label">占道事件数</div><div class="rv-kpi-trend rv-bad">同比 ↑0.2%</div></div>'
+        + '<div class="rv-kpi good"><div class="rv-kpi-num">88<small>件</small></div><div class="rv-kpi-label">超长占道事件总数</div><div class="rv-kpi-trend rv-good">同比 ↓43.6%</div></div>'
+        + '<div class="rv-kpi good"><div class="rv-kpi-num">91.7<small>%</small></div><div class="rv-kpi-label">研判率</div><div class="rv-kpi-trend rv-good">同比 ↑6.7pp</div></div>'
+        + '</div>';
+    }
+    if(kind === 'radar'){
+      var dimHtml = '<div class="rv-dim head"><span>指标</span><span class="dv" style="font-size:12px;font-weight:400;color:var(--dim)">今年</span><span class="dp">去年</span><span class="dd" style="font-weight:400;color:var(--dim)">同比</span></div>';
+      dims.forEach(function(d){
+        dimHtml += '<div class="rv-dim"><span class="dn">' + esc(d.name) + '</span>'
+          + '<span class="dv">' + d.curText + '<small>' + esc(d.unit) + '</small></span>'
+          + '<span class="dp">' + d.prevText + (d.unit === '%' ? '%' : (d.unit ? ' ' + esc(d.unit) : '')) + '</span>'
+          + '<span class="dd ' + d.state + '">' + esc(d.deltaText) + '</span></div>';
+      });
+      return '<div class="rv-report-radar"><div class="rv-report-radar-chart"></div><div class="rv-dim-list">' + dimHtml + '</div></div>';
+    }
+    if(kind === 'recs'){
+      return '<div class="rv-rec-row">'
+        + '<div class="rv-rec"><span class="rv-rec-tag">建议一</span><div class="rv-rec-t">聚焦超长占道</div><div class="rv-rec-b">超长占道事件仍处高位（88 件），建议逐点核查反复超时点位并落实整改。</div></div>'
+        + '<div class="rv-rec"><span class="rv-rec-tag">建议二</span><div class="rv-rec-t">巩固研判与协同</div><div class="rv-rec-b">保持 91.7% 研判率与 95.7% 协同处置效率，对未研判、未回执事件及时督办。</div></div>'
+        + '<div class="rv-rec"><span class="rv-rec-tag">建议三</span><div class="rv-rec-t">关注总量与占道率</div><div class="rv-rec-b">占道事件数与去年持平、占道率仍近两成，建议围绕高发时段与重点点位优化巡查和处置资源。</div></div>'
+        + '</div>';
+    }
+    return '';
+  }
+  function clearReportTimers(){
+    for(var i = 0; i < reportTimers.length; i++) clearTimeout(reportTimers[i]);
+    reportTimers = [];
+  }
+  function reportWait(fn, ms){
+    var id = setTimeout(fn, ms);
+    reportTimers.push(id);
+    return id;
+  }
+  function fillExtra(extraEl, kind){
+    if(!extraEl || !kind) return;
+    extraEl.innerHTML = extraHtml(kind);
+    if(kind === 'radar'){
+      var host = extraEl.querySelector('.rv-report-radar-chart');
+      if(host) host.innerHTML = buildRadar(RADAR_VALS, {modal:true});
+    }
+  }
+  function makeBlock(sec, full){
+    var wrap = document.createElement('div');
+    wrap.className = 'rv-stream-block';
+    var av = document.createElement('div'); av.className = 'rv-stream-av'; av.textContent = 'AI';
+    var main = document.createElement('div'); main.className = 'rv-stream-main';
+    var ttl = document.createElement('div'); ttl.className = 'rv-stream-t'; ttl.textContent = sec.t;
+    var txt = document.createElement('div'); txt.className = 'rv-stream-text';
+    var extra = document.createElement('div'); extra.className = 'rv-stream-extra';
+    main.appendChild(ttl); main.appendChild(txt); main.appendChild(extra);
+    wrap.appendChild(av); wrap.appendChild(main);
+    stream.appendChild(wrap);
+    if(full){ txt.textContent = sec.text; fillExtra(extra, sec.extra); }
+    return { textEl: txt, extraEl: extra };
+  }
+  function setNav(i){
+    var nav = $('rvReportNav'); if(!nav) return;
+    Array.prototype.forEach.call(nav.querySelectorAll('button'), function(b){
+      b.classList.toggle('on', +b.getAttribute('data-sec') === i);
+    });
+  }
+  (function(){
+    var nav = $('rvReportNav'); if(!nav) return;
+    Array.prototype.forEach.call(nav.querySelectorAll('button'), function(btn){
+      btn.addEventListener('click', function(){
+        var i = +btn.getAttribute('data-sec');
+        var blocks = stream ? stream.querySelectorAll('.rv-stream-block') : [];
+        if(blocks[i] && reportBody){
+          navLocked = true;
+          var top = reportBody.scrollTop + blocks[i].getBoundingClientRect().top - reportBody.getBoundingClientRect().top - 6;
+          try{ reportBody.scrollTo({ top: top, behavior: reduced() ? 'auto' : 'smooth' }); }
+          catch(e){ reportBody.scrollTop = top; }
+          setNav(i);
+        }
+      });
+    });
+  })();
+  function reportAll(){
+    reportRun++; clearReportTimers(); reportActive = false;
+    if(!stream) return;
+    stream.innerHTML = '';
+    REPORT.forEach(function(sec){ makeBlock(sec, true); });
+    if(reportBody) reportBody.scrollTop = reportBody.scrollHeight;
+    if(skipBtn){ skipBtn.disabled = true; skipBtn.textContent = '已跳过动画'; }
+  }
+  function runReport(){
+    reportRun++; clearReportTimers();
+    var run = reportRun, idx = 0, active = true;
+    reportActive = true;
+    if(!stream) return;
+    stream.innerHTML = '';
+    if(skipBtn){ skipBtn.disabled = false; skipBtn.textContent = '跳过动画'; }
+    if(reduced()){ reportActive = false; REPORT.forEach(function(sec){ makeBlock(sec, true); }); if(skipBtn){ skipBtn.disabled = true; skipBtn.textContent = '已完成'; } return; }
+    reportWait(function nextSection(){
+      if(run !== reportRun || !active) return;
+      if(idx >= REPORT.length){
+        reportActive = false;
+        if(skipBtn){ skipBtn.disabled = true; skipBtn.textContent = '已完成'; }
+        return;
+      }
+      var sec = REPORT[idx++];
+      var refs = makeBlock(sec, false);
+      var text = sec.text, i = 0;
+      function step(){
+        if(run !== reportRun || !active) return;
+        if(i < text.length){
+          refs.textEl.textContent += text.charAt(i++);
+          if(i % 3 === 0 && reportBody && !navLocked) reportBody.scrollTop = reportBody.scrollHeight;
+          reportWait(step, 12);
+          return;
+        }
+        if(sec.extra){
+          fillExtra(refs.extraEl, sec.extra);
+          reportWait(function(){
+            if(run !== reportRun || !active) return;
+            if(reportBody && !navLocked) reportBody.scrollTop = reportBody.scrollHeight;
+            reportWait(nextSection, 180);
+          }, 60);
+        } else {
+          reportWait(nextSection, 190);
+        }
+      }
+      reportWait(step, 30);
+    }, 80);
+  }
+  function openReport(){
+    if(!modal) return;
+    lastFocus = document.activeElement;
+    modal.classList.add('on');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    navLocked = false;
+    setNav(0);
+    runReport();
+    setTimeout(function(){ if(reportClose) reportClose.focus(); }, 60);
+  }
+  function closeReport(){
+    if(!modal || !modal.classList.contains('on')) return;
+    reportRun++; clearReportTimers(); reportActive = false;
+    modal.classList.remove('on');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if(stream) stream.innerHTML = '';
+    if(skipBtn){ skipBtn.disabled = false; skipBtn.textContent = '跳过动画'; }
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  var aiEl = $('rvAi');
+  if(aiEl){
+    aiEl.addEventListener('click', openReport);
+    aiEl.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); openReport(); }
+    });
+  }
+  if(reportClose) reportClose.addEventListener('click', closeReport);
+  if(modal) modal.addEventListener('click', function(e){ if(e.target === modal) closeReport(); });
+  if(skipBtn) skipBtn.addEventListener('click', function(){ if(!skipBtn.disabled) reportAll(); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(modal && modal.classList.contains('on')){ e.preventDefault(); closeReport(); }
+    else if(rulesBack && rulesBack.classList.contains('on')){ e.preventDefault(); closeRules(); }
+  });
+
+  /* ---------- 9. 启动 ---------- */
+  renderSix();
+  renderRadar();
+  runAiIntro();
+})();
+
 </script>
 </body>
 </html>
