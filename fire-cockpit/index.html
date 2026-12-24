@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>高层建筑消防安全综合智管 v3.85（消防车保畅 · 风险/分类筛选排序 + 预警情况）</title>
+<title>高层建筑消防安全综合智管 v3.87（总览卡1 五档 → 复用设备列表弹窗）</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
   /* 优设标题黑 — 自托管本地字体（永久免费可商用） */
@@ -498,6 +498,7 @@
   /* ===== 告警列表弹窗 ===== */
   .alert-list-overlay{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,0.54);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center}
   .alert-list-overlay.show{display:flex}
+  .alert-list-overlay:focus{outline:none}
   .alert-list-modal{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:8px;width:95vw;height:95vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 60px rgba(42,195,252,0.22),0 0 120px rgba(0,100,180,0.1)}
   .alert-list-header{display:flex;justify-content:space-between;align-items:center;padding:0.7rem 1rem;background:linear-gradient(135deg,rgba(0,150,220,0.18),rgba(0,80,160,0.1));border-bottom:1px solid rgba(42,195,252,0.16);flex-shrink:0}
   .alert-list-logo{width:1.5rem;height:1.5rem;margin-right:0.5rem;object-fit:contain;flex-shrink:0}
@@ -3542,12 +3543,31 @@
     }
     overlay.classList.add('show');
     document.body.style.overflow='hidden';
+    /* 把键盘焦点移入弹窗，避免焦点仍留在总览 iframe 内导致 ESC 不生效 */
+    try{overlay.setAttribute('tabindex','-1');overlay.focus({preventScroll:true});}catch(err){try{overlay.focus();}catch(e2){}}
   }
   function closeAlertList(e){
     if(e&&e.target!==document.getElementById('alert-list-overlay'))return;
     var overlay=document.getElementById('alert-list-overlay');
     if(overlay){overlay.classList.remove('show');}
+    var biOv=document.getElementById('bi-overlay');
+    if(biOv&&biOv.style.zIndex==='0')biOv.style.zIndex='';
     document.body.style.overflow='';
+    /* v3.87：总览页直开时以 iframe 复用本弹窗，关闭后通知其收起 */
+    try{ if(window.parent&&window.parent!==window)window.parent.postMessage('fcal-closed','*'); }catch(err){}
+  }
+  /* v3.87：总览卡1 五档点击 → 直接打开本弹窗「设备列表」TAB 并按该风险等级筛选 */
+  var _RISK_FIVE=['重大','较大','一般','较低','低'];
+  function openRiskDevices(risk){
+    var overlay=document.getElementById('alert-list-overlay');
+    if(!overlay)return;
+    switchAlertTab('device');
+    handleAlertReset();
+    var sel=document.getElementById('alert-filter-risk');
+    if(sel&&_RISK_FIVE.indexOf(risk)>=0){sel.value=risk;handleAlertQuery();}
+    overlay.classList.add('show');
+    document.body.style.overflow='hidden';
+    try{overlay.setAttribute('tabindex','-1');overlay.focus({preventScroll:true});}catch(err){try{overlay.focus();}catch(e2){}}
   }
   function switchAlertTab(name){
     _alertActiveTab=name;
@@ -3781,6 +3801,11 @@
     var durCol=document.getElementById('alert-col-duration-w');
     _hideAlertTh(durTh,isDevice);
     if(durCol)durCol.style.width=isDevice?'0':'';
+    // v3.86：研判结果列仅预警列表需要；设备列表隐藏（列宽归 0 + 表头收起 + 单元格留空）
+    var resTh=document.getElementById('alert-col-result');
+    var resCol=document.getElementById('alert-col-result-w');
+    _hideAlertTh(resTh,isDevice);
+    if(resCol)resCol.style.width=isDevice?'0':'';
     // 建筑名称列：设备列表显示，预警列表隐藏
     var bnameTh=document.getElementById('alert-col-bname');
     var bnameCol=document.getElementById('alert-col-bname-w');
@@ -3813,7 +3838,7 @@
         '<td title="'+r.belong+'">'+r.belong+'</td>'+
         (isDevice?'<td></td>':'<td class="text-center">'+r.time+'</td>')+
         '<td class="text-center">'+statusHtml+'</td>'+
-        '<td class="text-center">'+_renderJudgeResult(r)+'</td>'+
+        (isDevice?'<td></td>':'<td class="text-center">'+_renderJudgeResult(r)+'</td>')+
         (isDevice?'<td>'+(r.bname||'--')+'</td>':'<td></td>')+
         (isDevice?'<td></td>':'<td class="text-center">'+r.duration+'</td>')+
         '<td class="text-center"><span class="alert-link">'+r.video+'</span></td>'+
@@ -4227,6 +4252,13 @@
   /* v3.68：接收研判明细页「处理」跳转 */
   window.addEventListener('message', function(e){
     var d = e.data;
+    if(d && typeof d==='object' && d.type==='open-risk-devices'){
+      var biOv=document.getElementById('bi-overlay');
+      /* alert-list-overlay 位于 .layout(z=1) 堆叠上下文内，需把 bi-overlay 降到 0 才能被弹窗遮住 */
+      if(biOv)biOv.style.zIndex='0';
+      openRiskDevices(d.risk||'');
+      return;
+    }
     if(typeof d === 'string' && d.indexOf('bi-open-confirm|') === 0){
       var parts = d.split('|');
       try{ closeBiPanel(); }catch(err){}
@@ -4368,7 +4400,7 @@
     else{ f.classList.remove('show'); fr.style.visibility=''; }
   }
   function _biUrl(){
-    if(_biMode === 'dash') return 'bi-analysis.html';   /* 报表统计首页 */
+    if(_biMode === 'dash') return 'bi-analysis.html?in=cockpit';   /* v3.87：报表统计首页（带内嵌标记，卡1 点击回传父页开弹窗） */
     if(_biMode === 'ai') return 'bi-analysis.html?view=list&embed=1&kind=judge&staff=ai';  /* v3.73：AI 处置事件 */
     var u = 'bi-analysis.html?view=list&embed=1&kind=judge';
     if(_biDevCode) u += '&dev=' + encodeURIComponent(_biDevCode);
@@ -4440,12 +4472,13 @@
       if(wcZoom&&wcZoom.classList.contains('show')){closeWarnZoom();return;}
       var wcOverlay=document.getElementById('warnCaseOverlay');
       if(wcOverlay&&wcOverlay.classList.contains('show')){closeWarnCase();return;}
+      /* v3.87：总览之上再开的消防车保畅弹窗，ESC 先关它，再关总览 */
+      var alertOverlay=document.getElementById('alert-list-overlay');
+      if(alertOverlay&&alertOverlay.classList.contains('show')){closeAlertList();return;}
       var biOverlay=document.getElementById('bi-overlay');
       if(biOverlay&&biOverlay.classList.contains('show')){closeBiPanel();return;}
       var rateOverlay=document.getElementById('rate-trend-overlay');
       if(rateOverlay&&rateOverlay.classList.contains('show')){closeRateTrend();return;}
-      var alertOverlay=document.getElementById('alert-list-overlay');
-      if(alertOverlay&&alertOverlay.classList.contains('show')){closeAlertList();return;}
       var trkOverlay=document.getElementById('tracking-overlay');
       if(trkOverlay&&trkOverlay.classList.contains('show')){closeTrackingPage();return;}
       var syncOverlay=document.getElementById('sync-overlay');
@@ -4745,6 +4778,7 @@
 
   window.openAlertList=openAlertList;
   window.closeAlertList=closeAlertList;
+  window.openRiskDevices=openRiskDevices;
   window.openBiPanel=openBiPanel;
   window.openBiDash=openBiDash;
   window.openBiAi=openBiAi;
@@ -5471,6 +5505,14 @@
   window.addEventListener('resize',function(){
     if(_rightTrendChart)_rightTrendChart.resize();
   });
+  /* v3.87：供总览页直开时以 iframe 复用本弹窗（?autoAlert=device&risk=重大） */
+  (function(){
+    var m=location.search.match(/[?&]autoAlert=([^&]*)/);
+    if(!m)return;
+    var rm=location.search.match(/[?&]risk=([^&]*)/);
+    var r=rm?decodeURIComponent(rm[1]):'';
+    setTimeout(function(){openRiskDevices(r);},80);
+  })();
 })();
 </script>
 </body>
